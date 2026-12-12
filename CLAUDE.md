@@ -11,6 +11,7 @@ Nomes de código (variáveis, funções, arquivos) em inglês.
 1. Leia [PROGRESSO.md](PROGRESSO.md) para saber o que está feito, em andamento e pendente.
 2. Para entender o desenho do sistema, leia [docs/arquitetura.md](docs/arquitetura.md).
 3. Antes de mudar algo que contrarie uma decisão, leia [docs/decisoes/](docs/decisoes/) e converse com o usuário primeiro.
+4. Antes de mexer em qualquer interface (tablet ou painel), leia [docs/design/identidade-visual.md](docs/design/identidade-visual.md). Cores só via tokens de `packages/ui`.
 
 Ao encerrar um trabalho, **atualize o PROGRESSO.md** (o desenvolvimento acontece em várias máquinas; esse arquivo é a memória compartilhada).
 

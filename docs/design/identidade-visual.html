@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hub Procon-ES · Identidade visual</title>
+    <style>
+      /* ===== Tokens (fonte da verdade futura: packages/ui) ===== */
+      :root {
+        --azul-50: #f1f7ff;
+        --azul-100: #e2ecf9;
+        --azul-200: #c9d9ed;
+        --azul-300: #a9c0de;
+        --azul-400: #7d9ec9;
+        --azul-500: #517cb3;
+        --azul-600: #3164a3;
+        --azul-700: #004890;
+        --azul-800: #013974;
+        --azul-900: #002550;
+        --dourado-50: #fff6e1;
+        --dourado-100: #ffe9b6;
+        --dourado-200: #f1d58e;
+        --dourado-300: #dbba64;
+        --dourado-400: #c09820;
+        --dourado-500: #95761c;
+        --dourado-600: #796018;
+        --dourado-700: #5e4a14;
+        --dourado-800: #473911;
+        --dourado-900: #2f250c;
+        --petroleo-50: #edf9fe;
+        --petroleo-100: #d3f1fe;
+        --petroleo-200: #b4dff3;
+        --petroleo-300: #90c7df;
+        --petroleo-400: #5da6c4;
+        --petroleo-500: #0080a5;
+        --petroleo-600: #036d8d;
+        --petroleo-700: #03556f;
+        --petroleo-800: #034155;
+        --petroleo-900: #002b3a;
+        --rosa-50: #fff4f4;
+        --rosa-100: #ffe3e5;
+        --rosa-200: #ffc7cb;
+        --rosa-300: #f2a6ad;
+        --rosa-400: #d77d87;
+        --rosa-500: #c86673;
+        --rosa-600: #934953;
+        --rosa-700: #733840;
+        --rosa-800: #592a30;
+        --rosa-900: #3c1a1f;
+        --sucesso-50: #e7feeb;
+        --sucesso-100: #d8f4dc;
+        --sucesso-200: #bfe2c5;
+        --sucesso-300: #9dcba6;
+        --sucesso-400: #6fac7c;
+        --sucesso-500: #3f8d54;
+        --sucesso-600: #1d7d3e;
+        --sucesso-700: #0d5d2a;
+        --sucesso-800: #02471e;
+        --sucesso-900: #003011;
+        --erro-50: #fff4f2;
+        --erro-100: #ffe4e1;
+        --erro-200: #ffc8c1;
+        --erro-300: #f4a79d;
+        --erro-400: #dd7b71;
+        --erro-500: #c54e46;
+        --erro-600: #b6322d;
+        --erro-700: #8a201d;
+        --erro-800: #6d1312;
+        --erro-900: #4d0606;
+        --neutro-0: #ffffff;
+        --neutro-50: #f7fafe;
+        --neutro-100: #eef4fc;
+        --neutro-200: #e1e7ee;
+        --neutro-300: #ccd1d9;
+        --neutro-400: #a0a5ac;
+        --neutro-500: #767b81;
+        --neutro-600: #565b62;
+        --neutro-700: #3e4349;
+        --neutro-800: #272c31;
+        --neutro-900: #15191e;
+
+        /* Semânticos */
+        --cor-primaria: var(--azul-700);
+        --cor-primaria-hover: var(--azul-800);
+        --cor-primaria-suave: var(--azul-50);
+        --cor-acento: var(--dourado-400);
+        --cor-apoio: var(--petroleo-500);
+        --cor-detalhe: var(--rosa-500);
+        --cor-sucesso: var(--sucesso-600);
+        --cor-erro: var(--erro-600);
+        --fundo-pagina: var(--neutro-50);
+        --fundo-card: var(--neutro-0);
+        --borda: var(--neutro-200);
+        --texto: var(--neutro-800);
+        --texto-titulo: var(--neutro-700);
+        --texto-suave: var(--neutro-600);
+
+        --raio-card: 12px;
+        --raio-botao: 10px;
+        --sombra-card: 0 1px 6px 1px rgb(0 0 0 / 0.1);
+        --fonte: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--fonte);
+        color: var(--texto);
+        background: #e9edf2;
+      }
+      .doc {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 40px 28px 80px;
+      }
+      .doc > header h1 {
+        margin: 0 0 6px;
+        font-size: 28px;
+        color: var(--azul-800);
+      }
+      .doc > header p {
+        margin: 0;
+        color: var(--texto-suave);
+        max-width: 760px;
+        line-height: 1.5;
+      }
+      h2.secao {
+        font-size: 18px;
+        text-transform: uppercase;
+        color: var(--texto-titulo);
+        margin: 56px 0 18px;
+        letter-spacing: 0.02em;
+      }
+      h2.secao::after {
+        content: "";
+        display: block;
+        width: 56px;
+        height: 3px;
+        background: var(--cor-detalhe);
+        margin-top: 8px;
+        border-radius: 2px;
+      }
+      .nota {
+        font-size: 14px;
+        color: var(--texto-suave);
+        line-height: 1.55;
+        max-width: 820px;
+      }
+      .nota code {
+        background: var(--neutro-100);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+
+      /* ===== Paleta ===== */
+      .escala {
+        display: grid;
+        grid-template-columns: 150px repeat(10, 1fr);
+        gap: 4px;
+        align-items: stretch;
+        margin-bottom: 10px;
+      }
+      .escala .nome {
+        font-weight: 700;
+        font-size: 14px;
+        align-self: center;
+      }
+      .escala .nome small {
+        display: block;
+        font-weight: 400;
+        color: var(--texto-suave);
+        font-size: 12px;
+      }
+      .sw {
+        height: 64px;
+        border-radius: 8px;
+        padding: 6px;
+        font-size: 10.5px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+      }
+      .sw.base {
+        outline: 3px solid var(--neutro-900);
+        outline-offset: 2px;
+      }
+      .sw span {
+        font-variant-numeric: tabular-nums;
+      }
+      .sw .aa {
+        font-weight: 700;
+      }
+
+      .semanticos {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 12px;
+      }
+      .sem {
+        background: #fff;
+        border-radius: var(--raio-card);
+        box-shadow: var(--sombra-card);
+        display: flex;
+        overflow: hidden;
+      }
+      .sem i {
+        width: 56px;
+        flex: none;
+      }
+      .sem div {
+        padding: 10px 12px;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .sem b {
+        display: block;
+        font-size: 14px;
+      }
+      .sem code {
+        color: var(--texto-suave);
+        font-size: 12px;
+      }
+
+      table.contraste {
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: var(--raio-card);
+        overflow: hidden;
+        box-shadow: var(--sombra-card);
+        font-size: 14px;
+        width: 100%;
+      }
+      table.contraste td,
+      table.contraste th {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--borda);
+        text-align: left;
+      }
+      table.contraste th {
+        background: var(--neutro-100);
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--texto-suave);
+      }
+      .amostra {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 700;
+      }
+      .ok {
+        color: var(--sucesso-700);
+        font-weight: 700;
+      }
+      .meh {
+        color: var(--dourado-600);
+        font-weight: 700;
+      }
+      .no {
+        color: var(--erro-700);
+        font-weight: 700;
+      }
+
+      /* ===== Moldura de tablet (16:10) ===== */
+      .telas {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .tela-wrap figcaption {
+        font-size: 14px;
+        color: var(--texto-suave);
+        margin-top: 10px;
+      }
+      .tablet {
+        width: 960px;
+        height: 600px;
+        border-radius: 22px;
+        background: #111;
+        padding: 14px;
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+        margin: 0 auto;
+      }
+      .tela {
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--fundo-pagina);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      /* Cabeçalho no estilo do site institucional */
+      .cab {
+        height: 92px;
+        flex: none;
+        background: #fff;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        padding: 0 26px;
+      }
+      .cab .formas {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 62%;
+      }
+      .logo-ph {
+        position: relative;
+        z-index: 1;
+        width: 150px;
+        height: 62px;
+        border: 2px dashed var(--azul-300);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--azul-700);
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+        background: rgb(255 255 255 / 0.85);
+      }
+      .cab .gov {
+        position: relative;
+        z-index: 1;
+        margin-left: auto;
+        text-align: right;
+        color: #fff;
+        font-weight: 800;
+        font-size: 14px;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
+      }
+      .cab .gov small {
+        display: block;
+        font-weight: 400;
+        font-style: italic;
+        font-size: 11px;
+        opacity: 0.9;
+      }
+      .faixa {
+        height: 44px;
+        flex: none;
+        background: var(--azul-800);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        padding: 0 26px;
+        gap: 16px;
+        font-size: 15px;
+      }
+      .faixa b {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 14px;
+      }
+      .faixa .esp {
+        margin-left: auto;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .chip i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+      }
+      .chip.on {
+        background: rgb(255 255 255 / 0.14);
+      }
+      .chip.on i {
+        background: #5ee08a;
+      }
+      .chip.off {
+        background: rgb(255 255 255 / 0.14);
+      }
+      .chip.off i {
+        background: var(--dourado-300);
+      }
+      .btn-faixa {
+        background: var(--dourado-400);
+        color: var(--azul-900);
+        border: 0;
+        font: inherit;
+        font-weight: 800;
+        padding: 8px 16px;
+        border-radius: var(--raio-botao);
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .corpo {
+        flex: 1;
+        padding: 22px 26px;
+        overflow: hidden;
+      }
+      .titulo-sec {
+        font-size: 16px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--texto-titulo);
+        margin: 0 0 16px;
+      }
+      .titulo-sec::after {
+        content: "";
+        display: block;
+        width: 44px;
+        height: 3px;
+        background: var(--cor-detalhe);
+        margin-top: 6px;
+        border-radius: 2px;
+      }
+
+      .grade {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .jogo {
+        background: #fff;
+        border-radius: var(--raio-card);
+        box-shadow: var(--sombra-card);
+        padding: 14px 12px 12px;
+        text-align: center;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        min-height: 142px;
+      }
+      .jogo .ic {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+      }
+      .jogo h3 {
+        margin: 0;
+        font-size: 15.5px;
+        color: var(--neutro-800);
+        line-height: 1.25;
+      }
+      .jogo p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--texto-suave);
+        line-height: 1.35;
+      }
+      .tag {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .jogo.bloq {
+        background: var(--neutro-100);
+        box-shadow: none;
+        border: 2px dashed var(--neutro-300);
+      }
+      .jogo.bloq .ic,
+      .jogo.bloq h3,
+      .jogo.bloq p {
+        opacity: 0.5;
+        filter: grayscale(1);
+      }
+      .jogo.bloq .cad {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      .jogo.bloq .cad span {
+        background: var(--neutro-700);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .rodape {
+        height: 30px;
+        flex: none;
+        background: var(--petroleo-600);
+        color: var(--petroleo-50);
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      /* Ranking */
+      .abas {
+        display: flex;
+        gap: 6px;
+        background: var(--neutro-100);
+        padding: 5px;
+        border-radius: 14px;
+        width: max-content;
+        margin-bottom: 16px;
+      }
+      .aba {
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--texto-suave);
+      }
+      .aba.ativa {
+        background: #fff;
+        color: var(--azul-700);
+        box-shadow: var(--sombra-card);
+      }
+      .rank-wrap {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 20px;
+      }
+      .podio {
+        background: linear-gradient(160deg, var(--azul-700), var(--azul-900));
+        border-radius: var(--raio-card);
+        color: #fff;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .podio h4 {
+        margin: 0 0 4px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--azul-200);
+      }
+      .pos {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgb(255 255 255 / 0.08);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .med {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        color: var(--azul-900);
+        flex: none;
+      }
+      .pos .apelido {
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        font-weight: 800;
+        font-size: 22px;
+        letter-spacing: 0.18em;
+      }
+      .pos .pts {
+        margin-left: auto;
+        font-weight: 800;
+        font-size: 20px;
+      }
+      .pos .pts small {
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0.75;
+        margin-left: 3px;
+      }
+      .lista {
+        background: #fff;
+        border-radius: var(--raio-card);
+        box-shadow: var(--sombra-card);
+        overflow: hidden;
+      }
+      .linha {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--borda);
+        font-size: 15px;
+      }
+      .linha .n {
+        width: 28px;
+        color: var(--texto-suave);
+        font-weight: 700;
+      }
+      .linha .ap {
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+      }
+      .linha .pend {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--dourado-700);
+        background: var(--dourado-50);
+        border: 1px solid var(--dourado-200);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .linha .p {
+        margin-left: auto;
+        font-weight: 800;
+        color: var(--azul-700);
+      }
+
+      .offline-msg {
+        height: 100%;
+        display: grid;
+        place-items: center;
+      }
+      .offline-msg .box {
+        text-align: center;
+        max-width: 460px;
+        background: #fff;
+        border-radius: var(--raio-card);
+        box-shadow: var(--sombra-card);
+        padding: 30px 34px;
+      }
+      .offline-msg h3 {
+        color: var(--azul-800);
+        margin: 14px 0 8px;
+        font-size: 20px;
+      }
+      .offline-msg p {
+        color: var(--texto-suave);
+        margin: 0 0 18px;
+        line-height: 1.5;
+      }
+
+      /* Fim de jogo */
+      .fim {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 22px;
+        height: 100%;
+      }
+      .placar {
+        background: linear-gradient(160deg, var(--azul-700), var(--azul-900));
+        color: #fff;
+        border-radius: var(--raio-card);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+        gap: 6px;
+      }
+      .placar .num {
+        font-size: 88px;
+        font-weight: 900;
+        line-height: 1;
+        color: var(--dourado-300);
+      }
+      .placar small {
+        color: var(--azul-200);
+        font-size: 14px;
+      }
+      .placar .rec {
+        margin-top: 10px;
+        background: var(--dourado-400);
+        color: var(--azul-900);
+        font-weight: 800;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+      }
+      .entrada {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .entrada h3 {
+        margin: 0;
+        font-size: 20px;
+        color: var(--azul-800);
+      }
+      .caixas {
+        display: flex;
+        gap: 10px;
+      }
+      .caixa {
+        width: 64px;
+        height: 72px;
+        border-radius: 12px;
+        background: #fff;
+        border: 3px solid var(--azul-200);
+        display: grid;
+        place-items: center;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 36px;
+        font-weight: 900;
+        color: var(--azul-800);
+      }
+      .caixa.cur {
+        border-color: var(--azul-700);
+        box-shadow: 0 0 0 4px var(--azul-100);
+      }
+      .teclado {
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 7px;
+      }
+      .tecla {
+        height: 46px;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 0 var(--neutro-300);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--neutro-800);
+      }
+      .tecla.lg {
+        grid-column: span 2;
+        font-size: 14px;
+      }
+      .tecla.ok {
+        background: var(--azul-700);
+        color: #fff;
+        box-shadow: 0 2px 0 var(--azul-900);
+      }
+      .aviso {
+        font-size: 13px;
+        color: var(--erro-700);
+        background: var(--erro-50);
+        border: 1px solid var(--erro-200);
+        padding: 8px 12px;
+        border-radius: 10px;
+      }
+
+      /* Componentes */
+      .comp {
+        background: #fff;
+        border-radius: var(--raio-card);
+        box-shadow: var(--sombra-card);
+        padding: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+      }
+      .btn {
+        font: inherit;
+        font-weight: 800;
+        font-size: 17px;
+        padding: 14px 26px;
+        border-radius: var(--raio-botao);
+        border: 0;
+        min-height: 52px;
+      }
+      .btn.prim {
+        background: var(--azul-700);
+        color: #fff;
+      }
+      .btn.sec {
+        background: #fff;
+        color: var(--azul-700);
+        border: 2px solid var(--azul-700);
+      }
+      .btn.acento {
+        background: var(--dourado-400);
+        color: var(--azul-900);
+      }
+      .btn.apoio {
+        background: var(--petroleo-500);
+        color: #fff;
+      }
+      .btn.dis {
+        background: var(--neutro-200);
+        color: var(--neutro-500);
+      }
+      .resp {
+        flex: 1 1 300px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border: 3px solid transparent;
+      }
+      .resp .l {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        flex: none;
+      }
+      .resp.neutra {
+        background: #fff;
+        border-color: var(--azul-200);
+        color: var(--neutro-800);
+      }
+      .resp.neutra .l {
+        background: var(--azul-100);
+        color: var(--azul-800);
+      }
+      .resp.certa {
+        background: var(--sucesso-50);
+        border-color: var(--sucesso-600);
+        color: var(--sucesso-800);
+      }
+      .resp.certa .l {
+        background: var(--sucesso-600);
+        color: #fff;
+      }
+      .resp.errada {
+        background: var(--erro-50);
+        border-color: var(--erro-600);
+        color: var(--erro-800);
+      }
+      .resp.errada .l {
+        background: var(--erro-600);
+        color: #fff;
+      }
+      /* ===== Tipografia v2: Nunito (títulos) + Open Sans (corpo) + Press Start 2P (fliperama) ===== */
+      @font-face {
+        font-family: "Nunito";
+        src: url("../../packages/ui/fonts/Nunito[wght].ttf") format("truetype");
+        font-weight: 200 1000;
+      }
+      @font-face {
+        font-family: "Open Sans";
+        src: url("../../packages/ui/fonts/OpenSans[wdth,wght].ttf") format("truetype");
+        font-weight: 300 800;
+      }
+      @font-face {
+        font-family: "Press Start 2P";
+        src: url("../../packages/ui/fonts/PressStart2P-Regular.ttf") format("truetype");
+      }
+      :root {
+        --fonte-titulo: "Nunito", "Open Sans", system-ui, sans-serif;
+        --fonte-arcade: "Press Start 2P", ui-monospace, monospace;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      .faixa b,
+      .titulo-sec,
+      .btn,
+      .btn-faixa,
+      .aba,
+      .tag,
+      .chip,
+      .cab .gov,
+      .escala .nome,
+      .sem b,
+      .placar small,
+      .placar .rec,
+      .tecla,
+      .resp,
+      .jogo.bloq .cad span {
+        font-family: var(--fonte-titulo);
+      }
+      h1,
+      .jogo h3,
+      .entrada h3,
+      .offline-msg h3 {
+        font-weight: 900;
+      }
+      .titulo-sec,
+      h2.secao {
+        font-weight: 900;
+        letter-spacing: 0.04em;
+      }
+      .apelido,
+      .ap,
+      .caixa,
+      .placar .num,
+      .pts,
+      .linha .p,
+      .med {
+        font-family: var(--fonte-arcade);
+        font-weight: 400;
+      }
+      .pos .apelido {
+        font-size: 17px;
+        letter-spacing: 0.08em;
+      }
+      .pos .pts {
+        font-size: 15px;
+      }
+      .pos .pts small {
+        font-family: var(--fonte-titulo);
+        font-size: 11px;
+      }
+      .linha .ap {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+      }
+      .linha .p {
+        font-size: 13px;
+      }
+      .med {
+        font-size: 14px;
+      }
+      .caixa {
+        font-size: 30px;
+      }
+      .placar .num {
+        font-size: 64px;
+        line-height: 1.1;
+        margin: 6px 0;
+        text-shadow: 4px 4px 0 var(--azul-900);
+      }
+
+      /* Especime tipográfico */
+      .tipo {
+        background: #fff;
+        border-radius: var(--raio-card);
+        box-shadow: var(--sombra-card);
+        padding: 34px 38px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 30px;
+      }
+      .tipo .fam {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .tipo .rot {
+        font-family: var(--fonte-titulo);
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--rosa-600);
+      }
+      .tipo .aa {
+        font-size: 76px;
+        line-height: 1;
+        color: var(--azul-700);
+      }
+      .tipo .nm {
+        font-size: 22px;
+        color: var(--neutro-800);
+      }
+      .tipo .ex {
+        color: var(--texto-suave);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .tipo .pesos span {
+        display: block;
+        font-size: 19px;
+        color: var(--neutro-800);
+        line-height: 1.45;
+      }
+
+      /* Modo "só uma tela" para gerar imagens (#so=hub, ranking, geral, fim, tipo) */
+      body.solo {
+        background: transparent;
+      }
+      body.solo {
+        margin: 0;
+      }
+      body.solo > [data-so] {
+        margin: 0;
+      }
+      body.solo > .tipo {
+        width: 1100px;
+        box-shadow: none;
+      }
+      body.solo figcaption {
+        display: none;
+      }
+      body.solo .tablet {
+        zoom: 1 !important;
+        margin: 0;
+        box-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="doc">
+      <header>
+        <h1>Hub Procon-ES · Identidade visual</h1>
+        <p>
+          Proposta de paleta e layout do hub, derivada do site institucional (procon.es.gov.br):
+          azul da logo como cor principal, dourado como acento, cards brancos com cantos
+          arredondados e sombra suave, títulos de seção em caixa alta com sublinhado colorido. Cada
+          jogo terá layout próprio; esta página cobre só o hub e os elementos compartilhados.
+        </p>
+      </header>
+
+      <!-- ================= PALETA ================= -->
+      <h2 class="secao">Paleta</h2>
+      <p class="nota">
+        Escalas calculadas em OKLCH a partir das cores medidas no site. O quadro com contorno é a
+        cor original. Em cada quadro: hex e o contraste com texto branco (<b>AA</b> = 4,5:1 ou mais,
+        apto para texto comum).
+      </p>
+      <div id="escalas" style="margin-top: 16px"></div>
+
+      <h2 class="secao">Papéis das cores</h2>
+      <div class="semanticos">
+        <div class="sem">
+          <i style="background: var(--azul-700)"></i>
+          <div>
+            <b>Primária</b>Cabeçalhos, botões principais, destaques. <code>azul-700 #004890</code>
+          </div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--dourado-400)"></i>
+          <div>
+            <b>Acento</b>Ranking, recordes, botão de destaque. Texto sobre ele: azul-900.
+            <code>dourado-400 #c09820</code>
+          </div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--petroleo-500)"></i>
+          <div>
+            <b>Apoio</b>Rodapé, botões secundários, informação. <code>petroleo-500 #0080a5</code>
+          </div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--rosa-500)"></i>
+          <div>
+            <b>Detalhe</b>Só decorativo: sublinhado de títulos, como no site. Não usar com texto
+            branco. <code>rosa-500 #c86673</code>
+          </div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--sucesso-600)"></i>
+          <div><b>Acerto</b>Resposta certa, sincronizado. <code>sucesso-600 #1d7d3e</code></div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--erro-600)"></i>
+          <div><b>Erro</b>Resposta errada, apelido recusado. <code>erro-600 #b6322d</code></div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--neutro-800)"></i>
+          <div>
+            <b>Texto</b>Corpo de texto. Títulos: neutro-700. Texto suave: neutro-600.
+            <code>neutro-800 #272c31</code>
+          </div>
+        </div>
+        <div class="sem">
+          <i style="background: var(--neutro-50); border-right: 1px solid var(--borda)"></i>
+          <div>
+            <b>Fundo</b>Fundo das telas; cards em branco puro. <code>neutro-50 #f7fafe</code>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="secao">Combinações principais</h2>
+      <table class="contraste">
+        <thead>
+          <tr>
+            <th>Combinação</th>
+            <th>Amostra</th>
+            <th>Contraste</th>
+            <th>Uso</th>
+          </tr>
+        </thead>
+        <tbody id="pares"></tbody>
+      </table>
+
+      <!-- ================= TELAS ================= -->
+      <h2 class="secao">Hub · tela inicial</h2>
+      <div class="telas">
+        <figure class="tela-wrap" style="margin: 0">
+          <div class="tablet">
+            <div class="tela">
+              <div class="cab">
+                <svg
+                  class="formas"
+                  viewBox="0 0 600 92"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <polygon points="90,0 600,0 600,92 0,92" fill="#004890" />
+                  <polygon points="210,0 420,0 300,92 120,92" fill="#013974" opacity=".55" />
+                  <polygon points="380,0 600,0 600,40 470,92 330,92" fill="#3164a3" opacity=".45" />
+                  <polygon points="520,0 600,0 600,92 560,92" fill="#002550" opacity=".5" />
+                </svg>
+                <div class="logo-ph">
+                  LOGO<br />PROCON-ES<br /><span style="font-weight: 400">(arquivo oficial)</span>
+                </div>
+                <div class="gov">
+                  GOVERNO DO ESTADO<br />DO ESPÍRITO SANTO<small>Secretaria da Justiça</small>
+                </div>
+              </div>
+              <div class="faixa">
+                <b>Jogos do Consumidor</b>
+                <span class="esp"></span>
+                <span class="chip on"><i></i>Sincronizado</span>
+                <button class="btn-faixa">★ Ranking</button>
+              </div>
+              <div class="corpo">
+                <h2 class="titulo-sec">Escolha um jogo</h2>
+                <div class="grade" id="grade"></div>
+              </div>
+              <div class="rodape">
+                Instituto Estadual de Proteção e Defesa do Consumidor · Procon-ES
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            Cabeçalho com as formas geométricas azuis do site, logo à esquerda (placeholder: usar o
+            arquivo oficial empacotado no app) e governo à direita. A faixa abaixo leva o título, o
+            estado da sincronização e o atalho do ranking. Cards no estilo da área "Serviços para o
+            consumidor" do site, em tamanho de toque. O jogo bloqueado aparece com cadeado.
+          </figcaption>
+        </figure>
+
+        <h2 class="secao" style="margin-top: 20px">Ranking</h2>
+        <figure class="tela-wrap" style="margin: 0">
+          <div class="tablet">
+            <div class="tela">
+              <div class="faixa" style="background: var(--azul-700)">
+                <b>← Ranking · Quiz dos Golpes Digitais</b><span class="esp"></span
+                ><span class="chip off"><i></i>Fora da rede do Procon</span>
+              </div>
+              <div class="corpo">
+                <div class="abas">
+                  <span class="aba ativa">Este tablet</span><span class="aba">Geral</span>
+                </div>
+                <div class="rank-wrap">
+                  <div class="podio">
+                    <h4>Melhores deste tablet</h4>
+                    <div class="pos">
+                      <span class="med" style="background: var(--dourado-300)">1</span
+                      ><span class="apelido">LUANA</span
+                      ><span class="pts">27<small>pts</small></span>
+                    </div>
+                    <div class="pos">
+                      <span class="med" style="background: var(--neutro-200)">2</span
+                      ><span class="apelido">ZECA</span
+                      ><span class="pts">21<small>pts</small></span>
+                    </div>
+                    <div class="pos">
+                      <span class="med" style="background: #d9a77c">3</span
+                      ><span class="apelido">BIA</span><span class="pts">18<small>pts</small></span>
+                    </div>
+                  </div>
+                  <div class="lista">
+                    <div class="linha">
+                      <span class="n">4º</span><span class="ap">TONHO</span
+                      ><span class="p">15</span>
+                    </div>
+                    <div class="linha">
+                      <span class="n">5º</span><span class="ap">MARI</span
+                      ><span class="pend">aguardando envio</span><span class="p">14</span>
+                    </div>
+                    <div class="linha">
+                      <span class="n">6º</span><span class="ap">JOAO</span><span class="p">12</span>
+                    </div>
+                    <div class="linha">
+                      <span class="n">7º</span><span class="ap">VOVO</span
+                      ><span class="pend">aguardando envio</span><span class="p">11</span>
+                    </div>
+                    <div class="linha">
+                      <span class="n">8º</span><span class="ap">KAKA</span><span class="p">9</span>
+                    </div>
+                    <div class="linha" style="border: 0">
+                      <span class="n">9º</span><span class="ap">DUDU</span><span class="p">8</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            Aba "Este tablet", sempre disponível. Pódio no azul institucional com medalhas ouro
+            (dourado), prata e bronze. Pontuações ainda não enviadas ficam marcadas como "aguardando
+            envio".
+          </figcaption>
+        </figure>
+
+        <figure class="tela-wrap" style="margin: 0">
+          <div class="tablet" style="height: 420px">
+            <div class="tela">
+              <div class="faixa" style="background: var(--azul-700)">
+                <b>← Ranking · Quiz dos Golpes Digitais</b><span class="esp"></span
+                ><span class="chip off"><i></i>Fora da rede do Procon</span>
+              </div>
+              <div class="corpo" style="display: flex; flex-direction: column">
+                <div class="abas">
+                  <span class="aba">Este tablet</span><span class="aba ativa">Geral</span>
+                </div>
+                <div class="offline-msg" style="flex: 1">
+                  <div class="box">
+                    <svg
+                      width="56"
+                      height="56"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#004890"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 8.8a15 15 0 0 1 20 0" />
+                      <path d="M5 12.6a10 10 0 0 1 14 0" />
+                      <path d="M8.5 16.4a5 5 0 0 1 7 0" />
+                      <circle cx="12" cy="20" r="1" />
+                      <path d="M3 3l18 18" stroke="#c86673" />
+                    </svg>
+                    <h3>Ranking geral indisponível aqui</h3>
+                    <p>
+                      O ranking com todos os tablets aparece quando este aparelho está na rede do
+                      Procon-ES. Suas pontuações estão guardadas e serão enviadas assim que ele
+                      voltar.
+                    </p>
+                    <button
+                      class="btn sec"
+                      style="font-size: 15px; padding: 10px 20px; min-height: auto"
+                    >
+                      Ver ranking deste tablet
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Aba "Geral" fora da rede. Texto provisório, a definir.</figcaption>
+        </figure>
+
+        <h2 class="secao" style="margin-top: 20px">Fim de jogo · apelido</h2>
+        <figure class="tela-wrap" style="margin: 0">
+          <div class="tablet">
+            <div class="tela">
+              <div class="faixa" style="background: var(--azul-700)"><b>Fim de jogo</b></div>
+              <div class="corpo">
+                <div class="fim">
+                  <div class="placar">
+                    <small>Você acertou</small>
+                    <div class="num">19</div>
+                    <small>perguntas seguidas</small>
+                    <span class="rec">★ 3º lugar neste tablet</span>
+                  </div>
+                  <div class="entrada">
+                    <h3>Deixe seu apelido no ranking</h3>
+                    <div class="caixas">
+                      <span class="caixa">L</span><span class="caixa">U</span
+                      ><span class="caixa">A</span><span class="caixa cur"></span
+                      ><span class="caixa"></span>
+                    </div>
+                    <div class="aviso">
+                      Exemplo de recusa pelo filtro: "Esse apelido não pode ser usado. Tente outro."
+                    </div>
+                    <div class="teclado" id="teclado"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            Até 5 letras, teclado próprio e grande (sem o teclado do Android), placar em destaque no
+            azul com o número em dourado.
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- ================= COMPONENTES ================= -->
+      <h2 class="secao">Componentes compartilhados</h2>
+      <div class="comp">
+        <button class="btn prim">Jogar</button>
+        <button class="btn sec">Voltar</button>
+        <button class="btn acento">★ Ranking</button>
+        <button class="btn apoio">Como jogar</button>
+        <button class="btn dis">Indisponível</button>
+      </div>
+      <p class="nota" style="margin-top: 14px">
+        Estados de resposta (cores compartilhadas; o layout de cada jogo será definido depois):
+      </p>
+      <div class="comp">
+        <div class="resp neutra">
+          <span class="l">A</span>Desconfiar e confirmar pelo canal oficial
+        </div>
+        <div class="resp certa"><span class="l">✓</span>Resposta certa</div>
+        <div class="resp errada"><span class="l">✕</span>Resposta errada</div>
+      </div>
+
+      <h2 class="secao">Tipografia</h2>
+      <div class="tipo" data-so="tipo">
+        <div class="fam">
+          <span class="rot">Títulos · Nunito</span>
+          <span class="aa" style="font-family: var(--fonte-titulo); font-weight: 900">Aa</span>
+          <span class="nm" style="font-family: var(--fonte-titulo); font-weight: 900"
+            >Quiz dos Golpes Digitais</span
+          >
+          <div class="pesos" style="font-family: var(--fonte-titulo)">
+            <span style="font-weight: 600">Seminegrito 600</span>
+            <span style="font-weight: 800">Extranegrito 800</span>
+            <span style="font-weight: 900">Black 900</span>
+          </div>
+          <span class="ex"
+            >Arredondada e amigável, com letras abertas que crianças e idosos leem bem.</span
+          >
+        </div>
+        <div class="fam">
+          <span class="rot">Texto · Open Sans</span>
+          <span class="aa" style="font-weight: 600">Aa</span>
+          <span class="nm">Desconfie de ofertas boas demais.</span>
+          <div class="pesos">
+            <span style="font-weight: 400">Regular 400</span>
+            <span style="font-weight: 600">Seminegrito 600</span>
+            <span style="font-weight: 700">Negrito 700</span>
+          </div>
+          <span class="ex"
+            >A mesma fonte do site do Procon-ES: continuidade com a marca e ótima leitura em texto
+            corrido.</span
+          >
+        </div>
+        <div class="fam">
+          <span class="rot">Fliperama · Press Start 2P</span>
+          <span
+            class="aa"
+            style="font-family: var(--fonte-arcade); font-size: 54px; line-height: 1.4"
+            >19</span
+          >
+          <span
+            class="nm"
+            style="font-family: var(--fonte-arcade); font-size: 18px; line-height: 1.6"
+            >LUANA 27</span
+          >
+          <div class="pesos" style="font-family: var(--fonte-arcade)">
+            <span style="font-size: 14px; line-height: 2">ABCDEFGHIJKLM</span>
+            <span style="font-size: 14px; line-height: 2">NOPQRSTUVWXYZ</span>
+            <span style="font-size: 14px; line-height: 2">0123456789</span>
+          </div>
+          <span class="ex"
+            >Só para placar, apelidos e ranking, sempre em tamanho grande. Traz o clima de
+            fliperama.</span
+          >
+        </div>
+      </div>
+      <p class="nota" style="margin-top: 14px">
+        Arquivos em <code>packages/ui/fonts</code> (licença SIL OFL), empacotados no app e no
+        painel; nunca carregados do Google Fonts (ADR 0004).
+      </p>
+    </div>
+
+    <script>
+      const css = getComputedStyle(document.documentElement);
+      const v = (n) => css.getPropertyValue(n).trim();
+      const lum = (h) => {
+        const c = [1, 3, 5]
+          .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+          .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const cr = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+      };
+      const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+      const escalas = [
+        ["azul", "Azul Procon", "cor da logo", 700],
+        ["dourado", "Dourado", "acento da logo", 400],
+        ["petroleo", "Petróleo", "portal do governo", 500],
+        ["rosa", "Rosa", "menu do site", 500],
+        ["sucesso", "Sucesso", "acerto", null],
+        ["erro", "Erro", "resposta errada", null],
+        ["neutro", "Neutro", "textos e fundos", null],
+      ];
+      const box = document.getElementById("escalas");
+      for (const [k, nome, sub, base] of escalas) {
+        const row = document.createElement("div");
+        row.className = "escala";
+        row.innerHTML = `<div class="nome">${nome}<small>${sub}</small></div>`;
+        for (const s of steps) {
+          const h = v(`--${k}-${s}`);
+          const c = cr(h, "#ffffff");
+          const dark = cr(h, "#15191e") > c;
+          const d = document.createElement("div");
+          d.className = "sw" + (s === base ? " base" : "");
+          d.style.background = h;
+          d.style.color = dark ? "#15191e" : "#fff";
+          d.innerHTML = `<span><b>${s}</b></span><span>${h}<br>${c.toFixed(1)} ${c >= 4.5 ? '<span class="aa">AA</span>' : ""}</span>`;
+          row.appendChild(d);
+        }
+        box.appendChild(row);
+      }
+      const pares = [
+        ["Branco sobre azul-700", "#ffffff", "#004890", "Cabeçalho, botão principal, pódio"],
+        ["Azul-900 sobre dourado-400", "#002550", "#c09820", "Botão de ranking, selo de recorde"],
+        ["Dourado-300 sobre azul-800", "#dbba64", "#013974", "Número do placar (texto grande)"],
+        ["Branco sobre petróleo-600", "#ffffff", "#036d8d", "Rodapé"],
+        ["Branco sobre sucesso-600", "#ffffff", "#1d7d3e", "Resposta certa"],
+        ["Branco sobre erro-600", "#ffffff", "#b6322d", "Resposta errada"],
+        ["Neutro-800 sobre neutro-50", "#272c31", "#f7fafe", "Texto comum nas telas"],
+        ["Neutro-600 sobre branco", "#565b62", "#ffffff", "Texto suave em cards"],
+        ["Branco sobre rosa-500", "#ffffff", "#c86673", "Evitar: usar rosa só como detalhe"],
+      ];
+      const tb = document.getElementById("pares");
+      for (const [n, fg, bg, uso] of pares) {
+        const c = cr(fg, bg);
+        const cls = c >= 7 ? "ok" : c >= 4.5 ? "ok" : c >= 3 ? "meh" : "no";
+        const rot = c >= 7 ? "AAA" : c >= 4.5 ? "AA" : c >= 3 ? "só texto grande" : "reprovado";
+        tb.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td>${n}</td><td><span class="amostra" style="color:${fg};background:${bg}">Procon-ES</span></td><td class="${cls}">${c.toFixed(2)}:1 · ${rot}</td><td>${uso}</td></tr>`,
+        );
+      }
+      const icone = (cor, path) =>
+        `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+      const jogos = [
+        [
+          "Quiz dos Golpes Digitais",
+          "Descubra os golpes antes que eles te peguem",
+          "Todos",
+          "--azul",
+          '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v5"/><circle cx="12" cy="15.5" r=".6"/>',
+        ],
+        [
+          "Quiz da Turminha",
+          "Direitos do consumidor para crianças",
+          "Crianças",
+          "--dourado",
+          '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/>',
+        ],
+        [
+          "Quiz da Melhor Idade",
+          "Proteja-se em compras e contratos",
+          "Idosos",
+          "--petroleo",
+          '<path d="M4 7h16v10H4z"/><path d="M4 10h16"/><path d="M8 14h3"/>',
+        ],
+        [
+          "Quiz do Consumidor",
+          "Teste o que você sabe sobre o CDC",
+          "Adultos",
+          "--azul",
+          '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+        ],
+        [
+          "Jogo da Memória",
+          "Em breve",
+          "Todos",
+          "--rosa",
+          '<rect x="3" y="4" width="8" height="10" rx="1.5"/><rect x="13" y="10" width="8" height="10" rx="1.5"/>',
+          true,
+        ],
+      ];
+      const grade = document.getElementById("grade");
+      for (const [t, d, pub, cor, p, bloq] of jogos) {
+        grade.insertAdjacentHTML(
+          "beforeend",
+          `<div class="jogo${bloq ? " bloq" : ""}">
+      <span class="tag" style="background:var(${cor}-50);color:var(${cor}-700)">${pub}</span>
+      <div class="ic" style="background:var(${cor}-50)">${icone(v(cor + "-700"), p)}</div>
+      <h3>${t}</h3><p>${d}</p>
+      ${bloq ? '<div class="cad"><span>🔒 Bloqueado</span></div>' : ""}</div>`,
+        );
+      }
+      // Reduz as molduras de tablet proporcionalmente em telas estreitas
+      const ajustar = () => {
+        const larg = document.querySelector(".doc").clientWidth - 56;
+        document
+          .querySelectorAll(".tablet")
+          .forEach((t) => (t.style.zoom = Math.min(1, larg / 960)));
+      };
+      addEventListener("resize", ajustar);
+      // Modo "só uma tela": identidade-visual.html#so=hub (ranking, geral, fim, tipo)
+      ["hub", "ranking", "geral", "fim"].forEach((n, i) =>
+        document.querySelectorAll(".tela-wrap")[i]?.setAttribute("data-so", n),
+      );
+      const so = location.hash.match(/^#so=(\w+)/)?.[1];
+      if (so) {
+        document.body.classList.add("solo");
+        const alvo = document.querySelector(`[data-so="${so}"]`);
+        if (alvo) document.querySelector(".doc").replaceWith(alvo);
+      } else ajustar();
+      const tec = document.getElementById("teclado");
+      for (const l of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        tec.insertAdjacentHTML("beforeend", `<span class="tecla">${l}</span>`);
+      tec.insertAdjacentHTML(
+        "beforeend",
+        `<span class="tecla lg">← Apagar</span><span class="tecla lg ok">Salvar</span>`,
+      );
+    </script>
+  </body>
+</html>

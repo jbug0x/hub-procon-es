@@ -14,3 +14,4 @@ Cada arquivo registra uma decisão de arquitetura: contexto, decisão e consequ�
 | [0004](0004-lgpd-sem-dados-pessoais.md)     | Nenhum dado pessoal e nenhum serviço de terceiro | Aceita |
 | [0005](0005-offline-first-com-fila.md)      | App offline-first com fila de sincronização      | Aceita |
 | [0006](0006-jogos-como-modulos.md)          | Jogos como módulos num único APK                 | Aceita |
+| [0007](0007-identidade-visual-do-site.md)   | Identidade visual baseada no site institucional  | Aceita |
