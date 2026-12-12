@@ -1,0 +1,70 @@
+# Progresso
+
+Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada sessão de trabalho.**
+
+- Marque `[x]` o que terminou, mova itens entre seções e registre no histórico.
+- Se parar algo pela metade, descreva em "Em andamento" exatamente onde parou e qual o próximo passo.
+
+## Em andamento
+
+_Nada no momento._
+
+## Próximos passos
+
+### Fase 0 — Estrutura do projeto
+- [x] Definir stack e arquitetura (ver `docs/`)
+- [x] Criar CLAUDE.md, regras, agentes e decisões
+- [ ] Criar o monorepo (pnpm + Turborepo, `tsconfig` base, lint/format)
+- [ ] Fixar versões de Node e pnpm; completar `docs/ambiente.md`
+- [ ] `infra/docker-compose.yml` com Postgres para desenvolvimento
+
+### Fase 1 — Base de dados e API
+- [ ] `packages/shared`: schemas Zod, tipos, filtro de apelidos (com testes)
+- [ ] Schema Drizzle + primeira migration
+- [ ] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
+- [ ] API: autenticação do painel e permissões por perfil
+- [ ] API: auditoria e upload de imagens
+
+### Fase 2 — App do tablet
+- [ ] Projeto Expo, build local de APK funcionando
+- [ ] SQLite local, fila de sincronização, detecção da rede do Procon
+- [ ] Tela de registro do tablet (endereço da API + código)
+- [ ] Hub com grade de jogos e estados (ativo/bloqueado)
+- [ ] Ranking com abas "Este tablet" e "Geral"
+- [ ] Modo quiosque (lock task, volta ao hub por inatividade, saída com PIN)
+
+### Fase 3 — Primeiro jogo: quiz fliperama
+- [ ] `packages/games/quiz`: schema, tela de jogar, editor do painel, manifesto
+- [ ] Modo fliperama (até errar) + apelido de 5 letras
+
+### Fase 4 — Painel web
+- [ ] Login e perfis (admin, editor, observador)
+- [ ] Jogos: criar, editar conteúdo, mudar estado
+- [ ] Moderação do ranking
+- [ ] Estatísticas de uso
+- [ ] Tablets e usuários
+- [ ] Auditoria
+
+### Fase 5 — Implantação
+- [ ] Deploy no servidor da Prodest (docker-compose)
+- [ ] Backup do Postgres combinado com a Prodest
+- [ ] Assinatura do APK e procedimento de instalação nos tablets
+
+## Futuro (fora do escopo atual)
+
+- [ ] **Cloudflare Tunnel + Cloudflare Access**, se a Prodest liberar ([ADR 0003](docs/decisoes/0003-sem-tunel-inicialmente.md))
+- [ ] Novos tipos de jogo: memória, arrastar e soltar
+- [ ] Atualização do APK pela rede interna, sem reinstalar manualmente
+
+## Pendências e dúvidas
+
+- Versões exatas de Node, Expo e Android mínimo dos tablets (verificar modelo dos tablets do Procon).
+- Pontuação do quiz: só acertos ou bônus por tempo de resposta?
+- Lista de bloqueio de palavrões: montar e revisar.
+- Texto final da mensagem do ranking geral offline.
+
+## Histórico
+
+| Data | O quê |
+|---|---|
+| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação |

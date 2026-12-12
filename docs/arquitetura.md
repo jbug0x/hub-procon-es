@@ -1,0 +1,153 @@
+# Arquitetura
+
+## Visão geral
+
+```
+┌──────────────── Rede do Procon-ES / Prodest ────────────────┐
+│                                                              │
+│   ┌──────────┐   HTTP (rede interna)   ┌───────┐   ┌──────┐  │
+│   │ Tablets  │ ──────────────────────▶ │  API  │──▶│  PG  │  │
+│   │ (APK)    │ ◀────────────────────── │Fastify│   └──────┘  │
+│   └──────────┘                         └───────┘             │
+│                                            ▲                 │
+│   ┌──────────┐   HTTP (rede interna)       │                 │
+│   │ Painel   │ ────────────────────────────┘                 │
+│   │ (web)    │                                               │
+│   └──────────┘                                               │
+└──────────────────────────────────────────────────────────────┘
+
+Fora da rede (eventos externos): o tablet roda offline com o conteúdo
+da última sincronização e guarda as pontuações numa fila local.
+```
+
+- **Sem túnel por enquanto.** Tudo acessível só pela rede interna. O Cloudflare Tunnel fica para depois, se a Prodest liberar (ver [ADR 0003](decisoes/0003-sem-tunel-inicialmente.md)). O endereço da API é configurável no app para que essa mudança seja só de configuração.
+- **Postgres e API** rodam em containers (docker-compose) num servidor da Prodest.
+- **Painel** é um build estático servido pela própria API (ou por um nginx no mesmo servidor).
+
+## Componentes
+
+### App do tablet (`apps/tablet`)
+
+- **Hub:** tela inicial com a grade de jogos ativos e bloqueados.
+- **Jogos:** cada jogo usa um módulo de `packages/games/*`, com o conteúdo vindo do banco.
+- **Armazenamento local (SQLite):** conteúdo dos jogos, imagens em cache, fila de pontuações pendentes, ranking local.
+- **Sincronização:** de tempos em tempos (e ao voltar ao hub), tenta `GET /health` no endereço interno. Se responder, envia a fila e baixa o conteúdo novo. Se não responder, segue offline em silêncio.
+- **Modo quiosque:** app fixado na tela (lock task do Android), volta ao hub após inatividade, saída protegida por gesto oculto + PIN local.
+
+### API (`apps/api`)
+
+- Única porta de entrada para o banco.
+- Dois públicos com autenticação distinta:
+  - **Tablets:** token por aparelho (ver Registro de tablets).
+  - **Painel:** sessão de usuário com perfil (admin, editor, observador).
+- Valida tudo com os schemas Zod de `packages/shared` e do módulo de jogo correspondente.
+- Limite de requisições nas rotas dos tablets.
+- Grava auditoria em toda alteração feita pelo painel.
+
+### Painel web (`apps/admin`)
+
+- Estatísticas de uso, gerenciamento de jogos e conteúdo, moderação do ranking, usuários, auditoria.
+- O editor de conteúdo de cada jogo vem do próprio módulo do jogo.
+
+## Módulos de jogo
+
+Um **tipo de jogo** (quiz, memória, arrastar e soltar…) é código. Um **jogo** é uma instância de um tipo com conteúdo próprio, cadastrada no painel.
+
+Exemplo: o tipo `quiz` atende "Quiz dos Golpes Digitais", "Quiz para Crianças" etc. Criar um quiz novo não exige código; criar um tipo novo de jogo exige um pacote novo.
+
+Cada pacote em `packages/games/<tipo>` exporta, por subpath:
+
+| Export | Conteúdo | Usado por |
+|---|---|---|
+| `@hub/game-<tipo>/schema` | Schemas Zod do conteúdo e da configuração do jogo | API, tablet, painel |
+| `@hub/game-<tipo>/tablet` | Componente React Native de jogar | tablet |
+| `@hub/game-<tipo>/admin` | Componente React (web) de editar conteúdo | painel |
+| `@hub/game-<tipo>/manifest` | id do tipo, nome, ícone, versão do formato | todos |
+
+Os tipos disponíveis são registrados num registro central (no tablet e no painel). Um jogo cujo tipo o APK instalado não conhece aparece como "atualização necessária".
+
+### Primeiro tipo: quiz em modo fliperama
+
+- Joga até errar a primeira pergunta.
+- Perguntas sorteadas sem repetição até esgotar o banco do jogo; depois, reembaralha.
+- Ao terminar, o jogador digita um apelido de até 5 letras (filtrado) e a pontuação entra no ranking.
+
+## Ranking
+
+- **Eterno:** não zera por período. Entradas só saem por moderação manual (ocultadas, não apagadas).
+- Duas abas no tablet:
+  - **Este tablet:** pontuações feitas no aparelho. Sempre disponível.
+  - **Geral:** todos os tablets, consultado ao vivo na API. Fora da rede do Procon mostra uma mensagem dizendo que o ranking geral só está disponível na rede do Procon-ES.
+- Um ranking por jogo.
+
+## Filtro de apelidos
+
+Função única em `packages/shared`, usada no tablet (antes de salvar) e na API (ao receber):
+
+1. Normaliza: maiúsculas, remove acentos, troca números por letras (4→A, 0→O, 1→I, 3→E, 5→S, 7→T), colapsa letras repetidas.
+2. Rejeita se algum termo da lista de bloqueio aparecer **dentro** do apelido.
+3. Só letras A–Z, de 1 a 5 caracteres.
+
+O que escapar é removido pelo painel (admin ou editor).
+
+## Modelo de dados (rascunho)
+
+| Tabela | Campos principais |
+|---|---|
+| `users` | id, username, password_hash, role (`admin` \| `editor` \| `viewer`), active, created_at |
+| `devices` | id (uuid), name, token_hash, registered_at, last_sync_at, active |
+| `game_types` | id (`quiz`…), name, schema_version |
+| `games` | id, slug, type_id, title, description, cover_asset_id, status (`active` \| `blocked` \| `hidden` \| `archived`), sort_order, config (jsonb), content_version, updated_at |
+| `game_content` | id, game_id, data (jsonb, validado pelo schema do tipo), sort_order, archived_at, updated_at |
+| `assets` | id, filename, mime, sha256, size, created_at |
+| `scores` | id (uuid gerado no tablet), game_id, device_id, nickname, points, played_at, received_at, hidden_at, hidden_by |
+| `play_events` | id (uuid do tablet), game_id, device_id, kind (`started` \| `finished`), at |
+| `audit_log` | id, user_id, action, entity, entity_id, before (jsonb), after (jsonb), at |
+
+Nenhuma tabela guarda dado pessoal de jogador. `users` guarda apenas os servidores que usam o painel.
+
+## Sincronização
+
+| Rota | Direção | O quê |
+|---|---|---|
+| `GET /health` | tablet → API | Detecta se está na rede do Procon |
+| `GET /sync/content?since=<versão>` | API → tablet | Jogos, estados, conteúdo alterado e manifesto de imagens |
+| `GET /assets/:sha256` | API → tablet | Download de imagem (cache por hash) |
+| `POST /sync/scores` | tablet → API | Lote de pontuações; `id` é o UUID do tablet, inserção com `ON CONFLICT DO NOTHING` |
+| `POST /sync/events` | tablet → API | Lote de eventos de uso, mesma lógica |
+| `GET /ranking/:gameId` | tablet → API | Ranking geral ao vivo |
+
+A API responde com os IDs aceitos; o tablet só remove da fila o que foi confirmado.
+
+## Registro de tablets
+
+1. O admin gera um código de registro de uso único no painel.
+2. Na primeira abertura, o tablet pede o endereço da API e o código.
+3. A API devolve um token do aparelho (guardado no armazenamento seguro do tablet; no banco fica só o hash).
+4. O admin pode desativar um tablet no painel; o token deixa de valer.
+
+## Perfis do painel
+
+| Ação | Admin | Editor | Observador |
+|---|:-:|:-:|:-:|
+| Ver estatísticas, ranking e jogos | ✅ | ✅ | ✅ |
+| Editar perguntas, imagens e textos dos jogos | ✅ | ✅ | ❌ |
+| Ocultar entrada do ranking | ✅ | ✅ | ❌ |
+| Criar jogo (instância de tipo existente) | ✅ | ❌ | ❌ |
+| Mudar estado do jogo (ativo / bloqueado / oculto / arquivado) | ✅ | ❌ | ❌ |
+| Registrar e desativar tablets | ✅ | ❌ | ❌ |
+| Gerenciar usuários | ✅ | ❌ | ❌ |
+| Ver auditoria | ✅ | ❌ | ❌ |
+
+O editor publica direto, sem aprovação. Permissões são checadas **na API**; o painel só esconde botões.
+
+## Estados de um jogo
+
+| Estado | No hub | Dados e ranking |
+|---|---|---|
+| `active` | Aparece e abre | Mantidos |
+| `blocked` | Aparece com cadeado, não abre | Mantidos |
+| `hidden` | Não aparece | Mantidos |
+| `archived` | Não aparece; some da lista principal do painel | Mantidos, restaurável pelo admin |
+
+Tablets offline aplicam a mudança na próxima sincronização.

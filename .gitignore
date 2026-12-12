@@ -1,0 +1,39 @@
+# Dependências
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# Expo / Android
+.expo/
+apps/tablet/android/
+apps/tablet/ios/
+*.apk
+*.aab
+
+# Segredos (nunca versionar)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+
+# Dados locais
+infra/data/
+uploads/
+*.log
+
+# Claude Code: configurações pessoais da máquina
+.claude/settings.local.json
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
