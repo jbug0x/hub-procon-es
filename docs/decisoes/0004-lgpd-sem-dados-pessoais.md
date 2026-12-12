@@ -9,11 +9,13 @@ O sistema pertence a um órgão público e é usado pelo público geral em atend
 ## Decisão
 
 **Dados de jogadores:**
+
 - O único dado digitado é um apelido livre de até 5 letras, que não é ligado a nenhuma pessoa.
 - Não coletar nome, CPF, e-mail, telefone, foto, voz, localização nem identificadores do aparelho (IMEI, número de série, ID de anúncio, MAC).
 - O ID do tablet é um UUID gerado pelo próprio app na instalação.
 
 **Serviços de terceiro:**
+
 - Nenhum SDK ou serviço externo: sem Firebase, Google Analytics, Sentry em nuvem, CDNs ou fontes remotas.
 - Sem EAS Build ou EAS Update: o APK é gerado localmente e distribuído manualmente.
 - Fontes, ícones e imagens vão empacotados no app ou servidos pela nossa API.

@@ -16,6 +16,7 @@ Revise o diff atual (`git diff` e `git diff --staged`, ou os arquivos indicados)
 6. **Vazamento em logs:** tokens, senhas, corpo de login sendo registrados.
 
 Responda em português com:
+
 - **Bloqueante:** violações das regras acima, com arquivo e linha.
 - **Atenção:** casos duvidosos que o usuário deve decidir.
 - **Ok:** se nada for encontrado, diga explicitamente o que foi verificado.

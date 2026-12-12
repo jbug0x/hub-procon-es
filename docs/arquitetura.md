@@ -57,12 +57,12 @@ Exemplo: o tipo `quiz` atende "Quiz dos Golpes Digitais", "Quiz para Crianças" 
 
 Cada pacote em `packages/games/<tipo>` exporta, por subpath:
 
-| Export | Conteúdo | Usado por |
-|---|---|---|
-| `@hub/game-<tipo>/schema` | Schemas Zod do conteúdo e da configuração do jogo | API, tablet, painel |
-| `@hub/game-<tipo>/tablet` | Componente React Native de jogar | tablet |
-| `@hub/game-<tipo>/admin` | Componente React (web) de editar conteúdo | painel |
-| `@hub/game-<tipo>/manifest` | id do tipo, nome, ícone, versão do formato | todos |
+| Export                      | Conteúdo                                          | Usado por           |
+| --------------------------- | ------------------------------------------------- | ------------------- |
+| `@hub/game-<tipo>/schema`   | Schemas Zod do conteúdo e da configuração do jogo | API, tablet, painel |
+| `@hub/game-<tipo>/tablet`   | Componente React Native de jogar                  | tablet              |
+| `@hub/game-<tipo>/admin`    | Componente React (web) de editar conteúdo         | painel              |
+| `@hub/game-<tipo>/manifest` | id do tipo, nome, ícone, versão do formato        | todos               |
 
 Os tipos disponíveis são registrados num registro central (no tablet e no painel). Um jogo cujo tipo o APK instalado não conhece aparece como "atualização necessária".
 
@@ -92,30 +92,30 @@ O que escapar é removido pelo painel (admin ou editor).
 
 ## Modelo de dados (rascunho)
 
-| Tabela | Campos principais |
-|---|---|
-| `users` | id, username, password_hash, role (`admin` \| `editor` \| `viewer`), active, created_at |
-| `devices` | id (uuid), name, token_hash, registered_at, last_sync_at, active |
-| `game_types` | id (`quiz`…), name, schema_version |
-| `games` | id, slug, type_id, title, description, cover_asset_id, status (`active` \| `blocked` \| `hidden` \| `archived`), sort_order, config (jsonb), content_version, updated_at |
-| `game_content` | id, game_id, data (jsonb, validado pelo schema do tipo), sort_order, archived_at, updated_at |
-| `assets` | id, filename, mime, sha256, size, created_at |
-| `scores` | id (uuid gerado no tablet), game_id, device_id, nickname, points, played_at, received_at, hidden_at, hidden_by |
-| `play_events` | id (uuid do tablet), game_id, device_id, kind (`started` \| `finished`), at |
-| `audit_log` | id, user_id, action, entity, entity_id, before (jsonb), after (jsonb), at |
+| Tabela         | Campos principais                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`        | id, username, password_hash, role (`admin` \| `editor` \| `viewer`), active, created_at                                                                                  |
+| `devices`      | id (uuid), name, token_hash, registered_at, last_sync_at, active                                                                                                         |
+| `game_types`   | id (`quiz`…), name, schema_version                                                                                                                                       |
+| `games`        | id, slug, type_id, title, description, cover_asset_id, status (`active` \| `blocked` \| `hidden` \| `archived`), sort_order, config (jsonb), content_version, updated_at |
+| `game_content` | id, game_id, data (jsonb, validado pelo schema do tipo), sort_order, archived_at, updated_at                                                                             |
+| `assets`       | id, filename, mime, sha256, size, created_at                                                                                                                             |
+| `scores`       | id (uuid gerado no tablet), game_id, device_id, nickname, points, played_at, received_at, hidden_at, hidden_by                                                           |
+| `play_events`  | id (uuid do tablet), game_id, device_id, kind (`started` \| `finished`), at                                                                                              |
+| `audit_log`    | id, user_id, action, entity, entity_id, before (jsonb), after (jsonb), at                                                                                                |
 
 Nenhuma tabela guarda dado pessoal de jogador. `users` guarda apenas os servidores que usam o painel.
 
 ## Sincronização
 
-| Rota | Direção | O quê |
-|---|---|---|
-| `GET /health` | tablet → API | Detecta se está na rede do Procon |
-| `GET /sync/content?since=<versão>` | API → tablet | Jogos, estados, conteúdo alterado e manifesto de imagens |
-| `GET /assets/:sha256` | API → tablet | Download de imagem (cache por hash) |
-| `POST /sync/scores` | tablet → API | Lote de pontuações; `id` é o UUID do tablet, inserção com `ON CONFLICT DO NOTHING` |
-| `POST /sync/events` | tablet → API | Lote de eventos de uso, mesma lógica |
-| `GET /ranking/:gameId` | tablet → API | Ranking geral ao vivo |
+| Rota                               | Direção      | O quê                                                                              |
+| ---------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
+| `GET /health`                      | tablet → API | Detecta se está na rede do Procon                                                  |
+| `GET /sync/content?since=<versão>` | API → tablet | Jogos, estados, conteúdo alterado e manifesto de imagens                           |
+| `GET /assets/:sha256`              | API → tablet | Download de imagem (cache por hash)                                                |
+| `POST /sync/scores`                | tablet → API | Lote de pontuações; `id` é o UUID do tablet, inserção com `ON CONFLICT DO NOTHING` |
+| `POST /sync/events`                | tablet → API | Lote de eventos de uso, mesma lógica                                               |
+| `GET /ranking/:gameId`             | tablet → API | Ranking geral ao vivo                                                              |
 
 A API responde com os IDs aceitos; o tablet só remove da fila o que foi confirmado.
 
@@ -128,26 +128,26 @@ A API responde com os IDs aceitos; o tablet só remove da fila o que foi confirm
 
 ## Perfis do painel
 
-| Ação | Admin | Editor | Observador |
-|---|:-:|:-:|:-:|
-| Ver estatísticas, ranking e jogos | ✅ | ✅ | ✅ |
-| Editar perguntas, imagens e textos dos jogos | ✅ | ✅ | ❌ |
-| Ocultar entrada do ranking | ✅ | ✅ | ❌ |
-| Criar jogo (instância de tipo existente) | ✅ | ❌ | ❌ |
-| Mudar estado do jogo (ativo / bloqueado / oculto / arquivado) | ✅ | ❌ | ❌ |
-| Registrar e desativar tablets | ✅ | ❌ | ❌ |
-| Gerenciar usuários | ✅ | ❌ | ❌ |
-| Ver auditoria | ✅ | ❌ | ❌ |
+| Ação                                                          | Admin | Editor | Observador |
+| ------------------------------------------------------------- | :---: | :----: | :--------: |
+| Ver estatísticas, ranking e jogos                             |  ✅   |   ✅   |     ✅     |
+| Editar perguntas, imagens e textos dos jogos                  |  ✅   |   ✅   |     ❌     |
+| Ocultar entrada do ranking                                    |  ✅   |   ✅   |     ❌     |
+| Criar jogo (instância de tipo existente)                      |  ✅   |   ❌   |     ❌     |
+| Mudar estado do jogo (ativo / bloqueado / oculto / arquivado) |  ✅   |   ❌   |     ❌     |
+| Registrar e desativar tablets                                 |  ✅   |   ❌   |     ❌     |
+| Gerenciar usuários                                            |  ✅   |   ❌   |     ❌     |
+| Ver auditoria                                                 |  ✅   |   ❌   |     ❌     |
 
 O editor publica direto, sem aprovação. Permissões são checadas **na API**; o painel só esconde botões.
 
 ## Estados de um jogo
 
-| Estado | No hub | Dados e ranking |
-|---|---|---|
-| `active` | Aparece e abre | Mantidos |
-| `blocked` | Aparece com cadeado, não abre | Mantidos |
-| `hidden` | Não aparece | Mantidos |
+| Estado     | No hub                                         | Dados e ranking                  |
+| ---------- | ---------------------------------------------- | -------------------------------- |
+| `active`   | Aparece e abre                                 | Mantidos                         |
+| `blocked`  | Aparece com cadeado, não abre                  | Mantidos                         |
+| `hidden`   | Não aparece                                    | Mantidos                         |
 | `archived` | Não aparece; some da lista principal do painel | Mantidos, restaurável pelo admin |
 
 Tablets offline aplicam a mudança na próxima sincronização.

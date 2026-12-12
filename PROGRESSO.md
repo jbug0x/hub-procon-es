@@ -12,13 +12,15 @@ _Nada no momento._
 ## Próximos passos
 
 ### Fase 0 — Estrutura do projeto
+
 - [x] Definir stack e arquitetura (ver `docs/`)
 - [x] Criar CLAUDE.md, regras, agentes e decisões
-- [ ] Criar o monorepo (pnpm + Turborepo, `tsconfig` base, lint/format)
-- [ ] Fixar versões de Node e pnpm; completar `docs/ambiente.md`
-- [ ] `infra/docker-compose.yml` com Postgres para desenvolvimento
+- [x] Criar o monorepo (pnpm + Turborepo, `tsconfig` base, lint/format)
+- [x] Fixar versões de Node e pnpm; completar `docs/ambiente.md`
+- [x] `infra/docker-compose.yml` com Postgres para desenvolvimento (testado: Postgres 18.7, saudável, porta só em 127.0.0.1)
 
 ### Fase 1 — Base de dados e API
+
 - [ ] `packages/shared`: schemas Zod, tipos, filtro de apelidos (com testes)
 - [ ] Schema Drizzle + primeira migration
 - [ ] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
@@ -26,6 +28,7 @@ _Nada no momento._
 - [ ] API: auditoria e upload de imagens
 
 ### Fase 2 — App do tablet
+
 - [ ] Projeto Expo, build local de APK funcionando
 - [ ] SQLite local, fila de sincronização, detecção da rede do Procon
 - [ ] Tela de registro do tablet (endereço da API + código)
@@ -34,10 +37,12 @@ _Nada no momento._
 - [ ] Modo quiosque (lock task, volta ao hub por inatividade, saída com PIN)
 
 ### Fase 3 — Primeiro jogo: quiz fliperama
+
 - [ ] `packages/games/quiz`: schema, tela de jogar, editor do painel, manifesto
 - [ ] Modo fliperama (até errar) + apelido de 5 letras
 
 ### Fase 4 — Painel web
+
 - [ ] Login e perfis (admin, editor, observador)
 - [ ] Jogos: criar, editar conteúdo, mudar estado
 - [ ] Moderação do ranking
@@ -46,6 +51,7 @@ _Nada no momento._
 - [ ] Auditoria
 
 ### Fase 5 — Implantação
+
 - [ ] Deploy no servidor da Prodest (docker-compose)
 - [ ] Backup do Postgres combinado com a Prodest
 - [ ] Assinatura do APK e procedimento de instalação nos tablets
@@ -58,13 +64,15 @@ _Nada no momento._
 
 ## Pendências e dúvidas
 
-- Versões exatas de Node, Expo e Android mínimo dos tablets (verificar modelo dos tablets do Procon).
+- Versão do PostgreSQL no servidor da Prodest (local usa 18).
+- Versão do Expo SDK e do JDK: definir no início da Fase 2 (tablets rodam o Android mais recente).
 - Pontuação do quiz: só acertos ou bônus por tempo de resposta?
 - Lista de bloqueio de palavrões: montar e revisar.
 - Texto final da mensagem do ranking geral offline.
 
 ## Histórico
 
-| Data | O quê |
-|---|---|
-| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação |
+| Data       | O quê                                                                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação                                                                           |
+| 2026-12-11 | Fase 0: monorepo (pnpm 12, Turborepo, TS 6.0, ESLint com bloqueio de SDKs de terceiros, Prettier, Vitest), `packages/shared` inicial, docker-compose do Postgres |

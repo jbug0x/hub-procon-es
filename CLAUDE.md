@@ -16,16 +16,16 @@ Ao encerrar um trabalho, **atualize o PROGRESSO.md** (o desenvolvimento acontece
 
 ## Stack
 
-| Parte | Tecnologia |
-|---|---|
-| Linguagem | TypeScript (strict) em tudo |
-| Monorepo | pnpm workspaces + Turborepo |
-| App do tablet | Expo / React Native, APK gerado **localmente** |
-| Painel web | React + Vite |
-| API | Node + Fastify |
-| Banco | PostgreSQL (servidor da Prodest) |
-| ORM / migrations | Drizzle |
-| Validação | Zod, schemas compartilhados em `packages/shared` |
+| Parte            | Tecnologia                                       |
+| ---------------- | ------------------------------------------------ |
+| Linguagem        | TypeScript (strict) em tudo                      |
+| Monorepo         | pnpm workspaces + Turborepo                      |
+| App do tablet    | Expo / React Native, APK gerado **localmente**   |
+| Painel web       | React + Vite                                     |
+| API              | Node + Fastify                                   |
+| Banco            | PostgreSQL (servidor da Prodest)                 |
+| ORM / migrations | Drizzle                                          |
+| Validação        | Zod, schemas compartilhados em `packages/shared` |
 
 ## Estrutura
 
@@ -55,7 +55,19 @@ docs/        Arquitetura, ambiente, decisões (ADRs)
 
 ## Comandos
 
-> Ainda não existem: o código não foi iniciado. Atualizar esta seção quando o monorepo for criado.
+Todos na raiz do repositório:
+
+| Comando                              | O quê                                                            |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `pnpm install`                       | Instala dependências de todo o monorepo                          |
+| `pnpm check`                         | Formatação + typecheck + lint + testes (rodar antes de commitar) |
+| `pnpm typecheck` / `lint` / `test`   | Cada verificação isolada, via Turborepo                          |
+| `pnpm format`                        | Formata tudo com Prettier                                        |
+| `pnpm db:up` / `db:down` / `db:logs` | Postgres local (exige `infra/.env` e Docker aberto)              |
+
+Para rodar algo num pacote só: `pnpm --filter @hub/shared test`.
+
+O ESLint bloqueia imports de SDKs de terceiros (Firebase, Sentry, analytics, EAS Update…), ver `eslint.config.mjs`. Não desative essa regra.
 
 ## Convenções
 
