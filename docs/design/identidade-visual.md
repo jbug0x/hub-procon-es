@@ -2,6 +2,8 @@
 
 Referência visual: o site institucional [procon.es.gov.br](https://procon.es.gov.br). O hub deve ser reconhecido como "coisa do Procon".
 Página visual com paleta, contrastes e telas de exemplo: [identidade-visual.html](identidade-visual.html) (abrir no navegador).
+Apresentação com o porquê de cada escolha: [identidade-visual.pptx](identidade-visual.pptx) (21 slides, com notas do apresentador).
+Imagens das telas: [img/](img/), geradas da página HTML pelo modo `identidade-visual.html#so=<tela>` (`hub`, `ranking`, `geral`, `fim`, `tipo`).
 
 Escopo: hub (tela inicial, ranking, fim de jogo, registro, componentes compartilhados) e painel web. **Cada jogo terá layout próprio**, combinado separadamente; os jogos usam apenas as cores e componentes compartilhados daqui.
 
@@ -71,7 +73,26 @@ Neutros levemente azulados (matiz do azul Procon). Branco puro: `#ffffff`.
 - **Títulos de seção:** caixa alta, negrito, cinza escuro, com um traço rosa curto embaixo.
 - **Cards:** brancos, cantos arredondados (12px), sombra suave `0 1px 6px 1px rgb(0 0 0 / .10)`, ícone no topo e texto centralizado (como "Serviços para o consumidor").
 - **Rodapé:** faixa petróleo com o nome do instituto.
-- **Tipografia:** Open Sans (a mesma do site), arquivos **empacotados** no app e no painel (licença SIL OFL), nunca do Google Fonts. Corpo de texto em 18px no tablet.
+- **Fonte do texto:** Open Sans, a mesma do site.
+
+## Tipografia
+
+Três fontes, cada uma com um papel só. Arquivos em `packages/ui/fonts/` (licença SIL OFL), **empacotados** no app e no painel, nunca carregados do Google Fonts (ADR 0004).
+
+| Fonte                 | Papel                                          | Por quê                                                                                                                        |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Nunito** 600–900    | Títulos, botões, abas, etiquetas               | Arredondada e amigável, letras abertas: cara de jogo sem perder a seriedade, boa leitura para crianças e idosos                |
+| **Open Sans** 400–700 | Texto corrido (perguntas, explicações, avisos) | A mesma do site do Procon-ES; feita para leitura em tela                                                                       |
+| **Press Start 2P**    | Placar, apelidos, ranking                      | Pixelada, de fliperama: diz "isto é um jogo" na hora. Difícil em texto longo, por isso só em números e apelidos, sempre grande |
+
+| Elemento        | Fonte                  | Tamanho no tablet                |
+| --------------- | ---------------------- | -------------------------------- |
+| Título de tela  | Nunito 900             | 28–32 px                         |
+| Título de seção | Nunito 900, caixa alta | 16–20 px                         |
+| Texto corrido   | Open Sans 400          | 18 px                            |
+| Botão           | Nunito 800             | 17–18 px, altura ≥ 52 px         |
+| Placar          | Press Start 2P         | 64 px                            |
+| Apelido/ranking | Press Start 2P         | 13–30 px (nunca abaixo de 13 px) |
 
 ## Regras para o tablet (quiosque)
 
@@ -82,5 +103,4 @@ Neutros levemente azulados (matiz do azul Procon). Branco puro: `#ffffff`.
 ## Pendências
 
 - Arquivo oficial da logo do Procon-ES (e do brasão do governo, se for usado) em alta resolução / SVG, para empacotar no app.
-- Arquivos da fonte Open Sans para empacotar.
 - Confirmar se existe manual de marca com códigos oficiais.

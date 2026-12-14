@@ -7,30 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-### Apresentação de design (.pptx) + tipografia nova — INTERROMPIDO em 2026-12-11
-
-Pedido do usuário: incrementar a tipografia e gerar uma **apresentação PowerPoint** (guardada no repositório) explicando o design e, principalmente, **o porquê de cada escolha**. A página HTML continua existindo como fonte das imagens.
-
-**Já feito:**
-
-- Tipografia nova definida e aplicada em `docs/design/identidade-visual.html`:
-  - **Nunito** (títulos, 600–900): arredondada e amigável, boa leitura para crianças e idosos;
-  - **Open Sans** (corpo, 400–700): a mesma do site do Procon-ES;
-  - **Press Start 2P** (fliperama): só placar, apelidos e ranking, sempre grande.
-- Fontes baixadas (autorizado pelo usuário) do repositório oficial `google/fonts` para `packages/ui/fonts/`, com as licenças OFL.
-- Modo "só uma tela" na página: `identidade-visual.html#so=hub` (também `ranking`, `geral`, `fim`, `tipo`).
-- Imagens geradas com o Edge headless em `docs/design/img/` (hub, ranking, geral, fim, tipo), escala 2x. Ainda têm uma sobra transparente na borda direita/inferior (não recortadas).
-
-**Interrompido em:** instalação das ferramentas da apresentação numa pasta temporária (`npm install pptxgenjs sharp` + venv Python com `python-pptx`). Pode ter ficado instalado pela metade; a pasta é temporária e fora do repositório.
-
-**Como continuar:**
-
-1. Perguntar ao usuário se pode instalar as ferramentas (pptxgenjs e sharp via npm numa pasta temporária; LibreOffice **não** está instalado, mas o PowerPoint está — usar o PowerPoint via COM para exportar os slides em PNG e revisar).
-2. Recortar as sobras das imagens de `docs/design/img/`.
-3. Gerar `docs/design/identidade-visual.pptx` (16:9, em português), roteiro planejado:
-   capa → objetivos (reconhecimento institucional, acessibilidade, quiosque, LGPD) → o site como ponto de partida (4 cores medidas) → azul (por quê) → dourado (por quê) → petróleo e rosa (por que o rosa é só detalhe: 3,7:1) → acerto e erro (nunca só cor: ✓ e ✕) → escalas completas → contrastes verificados → tipografia (as 3 fontes) → por que cada fonte → escala de tamanhos no tablet → padrões herdados do site → telas (hub, ranking, geral, fim de jogo) com justificativas → regras de uso → pendências.
-   Texto dos slides em Calibri (abre igual em qualquer PC); a tipografia do hub aparece nas imagens.
-4. Revisar os slides renderizados, atualizar `docs/design/identidade-visual.md` (seção Tipografia ainda cita só Open Sans) e registrar no histórico.
+_Nada no momento._
 
 ## Próximos passos
 
@@ -104,3 +81,4 @@ Pedido do usuário: incrementar a tipografia e gerar uma **apresentação PowerP
 | 2026-12-11 | Fase 0: monorepo (pnpm 12, Turborepo, TS 6.0, ESLint com bloqueio de SDKs de terceiros, Prettier, Vitest), `packages/shared` inicial, docker-compose do Postgres |
 | 2026-12-11 | Identidade visual do hub baseada no site do Procon-ES: paleta, contrastes e telas de exemplo em `docs/design/` (ADR 0007)                                        |
 | 2026-12-11 | Tipografia nova (Nunito + Open Sans + Press Start 2P) em `packages/ui/fonts`; imagens das telas; apresentação .pptx interrompida (ver "Em andamento")            |
+| 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                     |
