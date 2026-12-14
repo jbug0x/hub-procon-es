@@ -6,12 +6,13 @@ Cada arquivo registra uma decisão de arquitetura: contexto, decisão e consequ�
 - Uma decisão não é editada depois de aceita: se mudar, cria-se uma nova que a **substitui** e a antiga é marcada como `Substituída por NNNN`.
 - Status possíveis: `Proposta`, `Aceita`, `Substituída por NNNN`, `Descartada`.
 
-| #                                           | Decisão                                          | Status |
-| ------------------------------------------- | ------------------------------------------------ | ------ |
-| [0001](0001-stack-typescript-monorepo.md)   | Stack TypeScript em monorepo                     | Aceita |
-| [0002](0002-postgres-proprio-na-prodest.md) | Postgres próprio na Prodest em vez de Supabase   | Aceita |
-| [0003](0003-sem-tunel-inicialmente.md)      | Sem túnel externo na primeira versão             | Aceita |
-| [0004](0004-lgpd-sem-dados-pessoais.md)     | Nenhum dado pessoal e nenhum serviço de terceiro | Aceita |
-| [0005](0005-offline-first-com-fila.md)      | App offline-first com fila de sincronização      | Aceita |
-| [0006](0006-jogos-como-modulos.md)          | Jogos como módulos num único APK                 | Aceita |
-| [0007](0007-identidade-visual-do-site.md)   | Identidade visual baseada no site institucional  | Aceita |
+| #                                                    | Decisão                                                        | Status |
+| ---------------------------------------------------- | -------------------------------------------------------------- | ------ |
+| [0001](0001-stack-typescript-monorepo.md)            | Stack TypeScript em monorepo                                   | Aceita |
+| [0002](0002-postgres-proprio-na-prodest.md)          | Postgres próprio na Prodest em vez de Supabase                 | Aceita |
+| [0003](0003-sem-tunel-inicialmente.md)               | Sem túnel externo na primeira versão                           | Aceita |
+| [0004](0004-lgpd-sem-dados-pessoais.md)              | Nenhum dado pessoal e nenhum serviço de terceiro               | Aceita |
+| [0005](0005-offline-first-com-fila.md)               | App offline-first com fila de sincronização                    | Aceita |
+| [0006](0006-jogos-como-modulos.md)                   | Jogos como módulos num único APK                               | Aceita |
+| [0007](0007-identidade-visual-do-site.md)            | Identidade visual baseada no site institucional                | Aceita |
+| [0008](0008-autenticacao-imagens-e-sincronizacao.md) | Sessão do painel, imagens em disco e detalhes da sincronização | Aceita |

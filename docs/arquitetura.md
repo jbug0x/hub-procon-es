@@ -85,24 +85,27 @@ Os tipos disponíveis são registrados num registro central (no tablet e no pain
 Função única em `packages/shared`, usada no tablet (antes de salvar) e na API (ao receber):
 
 1. Normaliza: maiúsculas, remove acentos, troca números por letras (4→A, 0→O, 1→I, 3→E, 5→S, 7→T), colapsa letras repetidas.
-2. Rejeita se algum termo da lista de bloqueio aparecer **dentro** do apelido.
+2. Rejeita se algum termo da lista de bloqueio aparecer **dentro** do apelido. Termos curtos que aparecem em palavras inocentes (CU, PAU, ROLA) ficam numa segunda lista e só bloqueiam o apelido inteiro.
 3. Só letras A–Z, de 1 a 5 caracteres.
 
 O que escapar é removido pelo painel (admin ou editor).
 
 ## Modelo de dados (rascunho)
 
-| Tabela         | Campos principais                                                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `users`        | id, username, password_hash, role (`admin` \| `editor` \| `viewer`), active, created_at                                                                                  |
-| `devices`      | id (uuid), name, token_hash, registered_at, last_sync_at, active                                                                                                         |
-| `game_types`   | id (`quiz`…), name, schema_version                                                                                                                                       |
-| `games`        | id, slug, type_id, title, description, cover_asset_id, status (`active` \| `blocked` \| `hidden` \| `archived`), sort_order, config (jsonb), content_version, updated_at |
-| `game_content` | id, game_id, data (jsonb, validado pelo schema do tipo), sort_order, archived_at, updated_at                                                                             |
-| `assets`       | id, filename, mime, sha256, size, created_at                                                                                                                             |
-| `scores`       | id (uuid gerado no tablet), game_id, device_id, nickname, points, played_at, received_at, hidden_at, hidden_by                                                           |
-| `play_events`  | id (uuid do tablet), game_id, device_id, kind (`started` \| `finished`), at                                                                                              |
-| `audit_log`    | id, user_id, action, entity, entity_id, before (jsonb), after (jsonb), at                                                                                                |
+| Tabela                      | Campos principais                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`                     | id, username, password_hash, role (`admin` \| `editor` \| `viewer`), active, created_at                                                                                  |
+| `devices`                   | id (uuid), name, token_hash, registered_at, last_sync_at, active                                                                                                         |
+| `game_types`                | id (`quiz`…), name, schema_version                                                                                                                                       |
+| `games`                     | id, slug, type_id, title, description, cover_asset_id, status (`active` \| `blocked` \| `hidden` \| `archived`), sort_order, config (jsonb), content_version, updated_at |
+| `game_content`              | id, game_id, data (jsonb, validado pelo schema do tipo), sort_order, archived_at, updated_at                                                                             |
+| `assets`                    | id, filename, mime, sha256, size, created_at                                                                                                                             |
+| `scores`                    | id (uuid gerado no tablet), game_id, device_id, nickname, points, played_at, received_at, hidden_at, hidden_by                                                           |
+| `play_events`               | id (uuid do tablet), game_id, device_id, kind (`started` \| `finished`), at                                                                                              |
+| `sessions`                  | id (hash do token), user_id, created_at, expires_at, last_seen_at                                                                                                        |
+| `device_registration_codes` | id, code_hash, device_name, created_by, created_at, expires_at, used_at, device_id                                                                                       |
+| `content_version`           | contador global; sobe a cada alteração de jogo ou conteúdo                                                                                                               |
+| `audit_log`                 | id, user_id, action, entity, entity_id, before (jsonb), after (jsonb), at                                                                                                |
 
 Nenhuma tabela guarda dado pessoal de jogador. `users` guarda apenas os servidores que usam o painel.
 
@@ -117,7 +120,7 @@ Nenhuma tabela guarda dado pessoal de jogador. `users` guarda apenas os servidor
 | `POST /sync/events`                | tablet → API | Lote de eventos de uso, mesma lógica                                               |
 | `GET /ranking/:gameId`             | tablet → API | Ranking geral ao vivo                                                              |
 
-A API responde com os IDs aceitos; o tablet só remove da fila o que foi confirmado.
+Os lotes são validados item a item. A API responde `accepted` (gravados, inclusive reenvios) e `rejected` (com motivo: dados inválidos, apelido bloqueado, jogo inexistente). O tablet tira os dois da fila; o que não veio em nenhuma das listas fica para a próxima vez ([ADR 0008](decisoes/0008-autenticacao-imagens-e-sincronizacao.md)).
 
 ## Registro de tablets
 

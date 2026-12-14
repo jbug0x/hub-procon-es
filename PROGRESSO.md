@@ -21,7 +21,8 @@ _Nada no momento._
 
 ### Fase 1 — Base de dados e API
 
-- [ ] `packages/shared`: schemas Zod, tipos, filtro de apelidos (com testes)
+- [x] `packages/shared`: schemas Zod, tipos, filtro de apelidos (com testes)
+- [x] Decisões da Fase 1 registradas ([ADR 0008](docs/decisoes/0008-autenticacao-imagens-e-sincronizacao.md))
 - [ ] Schema Drizzle + primeira migration
 - [ ] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
 - [ ] API: autenticação do painel e permissões por perfil
@@ -67,7 +68,7 @@ _Nada no momento._
 - Versão do PostgreSQL no servidor da Prodest (local usa 18).
 - Versão do Expo SDK e do JDK: definir no início da Fase 2 (tablets rodam o Android mais recente).
 - Pontuação do quiz: só acertos ou bônus por tempo de resposta?
-- Lista de bloqueio de palavrões: montar e revisar.
+- Lista de bloqueio de palavrões: versão **provisória** em `packages/shared/src/nickname/blocklist.ts`, precisa de revisão do Procon-ES.
 - Texto final da mensagem do ranking geral offline.
 - Arquivo oficial da logo do Procon-ES (SVG ou PNG em alta) e da fonte Open Sans, para empacotar no app.
 - Existe manual de marca do Procon-ES com códigos de cor oficiais? Se sim, recalcular a paleta.
@@ -82,3 +83,4 @@ _Nada no momento._
 | 2026-12-11 | Identidade visual do hub baseada no site do Procon-ES: paleta, contrastes e telas de exemplo em `docs/design/` (ADR 0007)                                        |
 | 2026-12-11 | Tipografia nova (Nunito + Open Sans + Press Start 2P) em `packages/ui/fonts`; imagens das telas; apresentação .pptx interrompida (ver "Em andamento")            |
 | 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                     |
+| 2026-12-14 | Fase 1, etapa 1: `packages/shared` com schemas Zod dos contratos, filtro de apelidos e lista de bloqueio provisória (16 testes); ADR 0008                        |
