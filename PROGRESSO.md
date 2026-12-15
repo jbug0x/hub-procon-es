@@ -25,6 +25,7 @@ _Nada no momento._
 - [x] Decisões da Fase 1 registradas ([ADR 0008](docs/decisoes/0008-autenticacao-imagens-e-sincronizacao.md))
 - [x] Schema Drizzle + primeira migration (`apps/api/drizzle/0000_inicial.sql`, testada contra Postgres real)
 - [ ] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
+  - [x] Esqueleto Fastify 5 (validação Zod, erros padronizados, logs sem tokens) e `GET /health`
 - [ ] API: autenticação do painel e permissões por perfil
 - [ ] API: auditoria e upload de imagens
 
@@ -85,3 +86,4 @@ _Nada no momento._
 | 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                     |
 | 2026-12-14 | Fase 1, etapa 1: `packages/shared` com schemas Zod dos contratos, filtro de apelidos e lista de bloqueio provisória (16 testes); ADR 0008                        |
 | 2026-12-15 | Fase 1, etapa 2: `apps/api` com Drizzle 0.45 + pg; schema das 12 tabelas, migration inicial, contador de versão do conteúdo, testes do banco em `hub_test`       |
+| 2026-12-15 | Fase 1, etapa 3: esqueleto da API (Fastify 5 + fastify-type-provider-zod), configuração validada, `GET /health` com checagem do banco                            |

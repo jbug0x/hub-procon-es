@@ -61,7 +61,15 @@ Para conferir que está tudo certo (os testes da API usam o Postgres, então o D
 pnpm check
 ```
 
-Os passos de API, painel e APK serão acrescentados aqui conforme cada parte existir.
+Para rodar a API (recarrega sozinha ao salvar um arquivo):
+
+```powershell
+pnpm --filter @hub/api dev
+```
+
+Ela responde em `http://localhost:3000/health`.
+
+Os passos do painel e do APK serão acrescentados aqui conforme cada parte existir.
 
 ## Banco de dados
 
