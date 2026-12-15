@@ -32,7 +32,7 @@ da última sincronização e guarda as pontuações numa fila local.
 - **Jogos:** cada jogo usa um módulo de `packages/games/*`, com o conteúdo vindo do banco.
 - **Armazenamento local (SQLite):** conteúdo dos jogos, imagens em cache, fila de pontuações pendentes, ranking local.
 - **Sincronização:** de tempos em tempos (e ao voltar ao hub), tenta `GET /health` no endereço interno. Se responder, envia a fila e baixa o conteúdo novo. Se não responder, segue offline em silêncio.
-- **Modo quiosque:** app fixado na tela (lock task do Android), volta ao hub após inatividade, saída protegida por gesto oculto + PIN local.
+- **Modo quiosque:** app fixado na tela (fixação de tela do Android, ADR 0009), volta ao hub após inatividade, saída protegida por gesto oculto + PIN definido no registro do tablet (só o hash fica no aparelho). Cada tablet precisa de senha de bloqueio de tela para a fixação valer.
 
 ### API (`apps/api`)
 

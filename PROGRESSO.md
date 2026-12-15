@@ -35,12 +35,13 @@ _Nada no momento._
 
 ### Fase 2 — App do tablet
 
+- [x] Ambiente Android (Android Studio, SDK em `D:\Android\Sdk`, variáveis)
 - [ ] Projeto Expo, build local de APK funcionando
 - [ ] SQLite local, fila de sincronização, detecção da rede do Procon
 - [ ] Tela de registro do tablet (endereço da API + código)
 - [ ] Hub com grade de jogos e estados (ativo/bloqueado)
 - [ ] Ranking com abas "Este tablet" e "Geral"
-- [ ] Modo quiosque (lock task, volta ao hub por inatividade, saída com PIN)
+- [ ] Modo quiosque (fixação de tela, volta ao hub por inatividade, saída com PIN)
 
 ### Fase 3 — Primeiro jogo: quiz fliperama
 
@@ -73,7 +74,7 @@ _Nada no momento._
 - Versão do PostgreSQL no servidor da Prodest (local usa 18).
 - **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
 - **HTTPS no servidor da Prodest:** sem TLS, a senha do painel trafega aberta na rede interna e o cookie não pode ser `Secure`. Ao ter certificado, ligar `COOKIE_SECURE=true`.
-- Versão do Expo SDK e do JDK: definir no início da Fase 2 (tablets rodam o Android mais recente).
+- Preparar cada tablet: senha de bloqueio de tela e "pedir senha antes de liberar" a fixação (ADR 0009).
 - Pontuação do quiz: só acertos ou bônus por tempo de resposta?
 - Lista de bloqueio de palavrões: versão **provisória** em `packages/shared/src/nickname/blocklist.ts`, precisa de revisão do Procon-ES.
 - Texto final da mensagem do ranking geral offline.
@@ -99,3 +100,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 1, etapa 5: sincronização idempotente (lotes item a item, conflito de UUID entre tablets, fallback item a item em erro de banco), `/sync/content` com `reset`, download de imagens; `withContentVersion` obrigatório para alterar jogos |
 | 2026-12-15 | Fase 1, etapa 6: ranking geral `GET /ranking/:gameId` com limite (padrão 50, máx. 100)                                                                                                                                                       |
 | 2026-12-15 | Fase 1, etapa 7: login do painel (sessão em cookie, argon2id), permissões por perfil na API, auditoria obrigatória na mesma transação, usuários/tablets/auditoria pelo admin, upload de imagens, comando `create-admin`                      |
+| 2026-12-15 | Fase 2 planejada (ADR 0009: Expo SDK 58, quiosque por fixação de tela, PIN por tablet). Ambiente Android preparado nesta máquina                                                                                                             |
