@@ -2,6 +2,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 
 import { generateRegistrationCode, generateToken, sha256 } from "../auth/tokens";
 import type { Database } from "../db/client";
+import type { Transaction } from "../db/content-version";
 import { deviceRegistrationCodes, devices } from "../db/schema";
 import { HttpError } from "../errors";
 
@@ -13,7 +14,7 @@ export const REGISTRATION_CODE_TTL_MS = 24 * 60 * 60 * 1000;
  * Devolve o código em claro UMA vez; no banco fica só o hash.
  */
 export async function createRegistrationCode(
-  db: Database,
+  db: Database | Transaction,
   input: { deviceName: string; createdBy: string; now?: Date },
 ): Promise<{ id: string; code: string; expiresAt: Date }> {
   const now = input.now ?? new Date();

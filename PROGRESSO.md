@@ -24,14 +24,14 @@ _Nada no momento._
 - [x] `packages/shared`: schemas Zod, tipos, filtro de apelidos (com testes)
 - [x] Decisões da Fase 1 registradas ([ADR 0008](docs/decisoes/0008-autenticacao-imagens-e-sincronizacao.md))
 - [x] Schema Drizzle + primeira migration (`apps/api/drizzle/0000_inicial.sql`, testada contra Postgres real)
-- [ ] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
+- [x] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
   - [x] Esqueleto Fastify 5 (validação Zod, erros padronizados, logs sem tokens) e `GET /health`
   - [x] Registro de tablets (`POST /devices/register`, `GET /devices/me`), token por aparelho e limite de requisições
   - [x] Sincronização: `POST /sync/scores`, `POST /sync/events`, `GET /sync/content`, `GET /assets/:sha256` (revisada pelo agente revisor-sync)
   - [x] `GET /ranking/:gameId` (eterno, sem entradas ocultadas, empate para quem fez antes; 404 para jogo oculto/arquivado)
-  - [ ] Rota do painel para gerar o código de registro (depende do login, etapa 7; a função já existe em `services/devices.ts`)
-- [ ] API: autenticação do painel e permissões por perfil
-- [ ] API: auditoria e upload de imagens
+  - [x] Rota do painel para gerar o código de registro
+- [x] API: autenticação do painel e permissões por perfil (sessão em cookie, argon2, usuários e tablets pelo admin, `create-admin`)
+- [x] API: auditoria e upload de imagens
 
 ### Fase 2 — App do tablet
 
@@ -71,6 +71,8 @@ _Nada no momento._
 ## Pendências e dúvidas
 
 - Versão do PostgreSQL no servidor da Prodest (local usa 18).
+- **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
+- **HTTPS no servidor da Prodest:** sem TLS, a senha do painel trafega aberta na rede interna e o cookie não pode ser `Secure`. Ao ter certificado, ligar `COOKIE_SECURE=true`.
 - Versão do Expo SDK e do JDK: definir no início da Fase 2 (tablets rodam o Android mais recente).
 - Pontuação do quiz: só acertos ou bônus por tempo de resposta?
 - Lista de bloqueio de palavrões: versão **provisória** em `packages/shared/src/nickname/blocklist.ts`, precisa de revisão do Procon-ES.
@@ -78,6 +80,8 @@ _Nada no momento._
 - Arquivo oficial da logo do Procon-ES (SVG ou PNG em alta) e da fonte Open Sans, para empacotar no app.
 - Existe manual de marca do Procon-ES com códigos de cor oficiais? Se sim, recalcular a paleta.
 - Layout próprio de cada jogo: combinar um a um (o hub já tem identidade definida, ADR 0007).
+- **Fase 4 (painel):** avisar nos campos "nome do tablet" e no envio de imagem para não usar nome de pessoa (achado da revisão LGPD).
+- A ADR 0004 diz que o ID do tablet é gerado pelo app; na implementação ele é gerado pelo servidor no registro (continua um UUID aleatório, sem impacto na LGPD). Registrar numa ADR nova quando houver outra decisão sobre tablets.
 
 ## Histórico
 
@@ -94,3 +98,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 1, etapa 4: registro de tablets com código de uso único (24 h), token só como hash, 401/403 para token inválido/tablet desativado, limite de 10 tentativas/min no registro                                                              |
 | 2026-12-15 | Fase 1, etapa 5: sincronização idempotente (lotes item a item, conflito de UUID entre tablets, fallback item a item em erro de banco), `/sync/content` com `reset`, download de imagens; `withContentVersion` obrigatório para alterar jogos |
 | 2026-12-15 | Fase 1, etapa 6: ranking geral `GET /ranking/:gameId` com limite (padrão 50, máx. 100)                                                                                                                                                       |
+| 2026-12-15 | Fase 1, etapa 7: login do painel (sessão em cookie, argon2id), permissões por perfil na API, auditoria obrigatória na mesma transação, usuários/tablets/auditoria pelo admin, upload de imagens, comando `create-admin`                      |

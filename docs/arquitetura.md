@@ -138,7 +138,7 @@ Motivos de rejeição: `dados_invalidos`, `apelido_invalido`, `apelido_bloqueado
 
 1. O admin gera um código de registro de uso único no painel.
 2. Na primeira abertura, o tablet pede o endereço da API e o código.
-3. A API devolve um token do aparelho (guardado no armazenamento seguro do tablet; no banco fica só o hash).
+3. A API cria o registro do tablet (com um UUID gerado **pelo servidor**) e devolve o token do aparelho (guardado no armazenamento seguro do tablet; no banco fica só o hash).
 4. O admin pode desativar um tablet no painel; o token deixa de valer.
 
 ## Perfis do painel
@@ -155,6 +155,31 @@ Motivos de rejeição: `dados_invalidos`, `apelido_invalido`, `apelido_bloqueado
 | Ver auditoria                                                 |  ✅   |   ❌   |     ❌     |
 
 O editor publica direto, sem aprovação. Permissões são checadas **na API**; o painel só esconde botões.
+
+### Sessão do painel
+
+- Login em `POST /auth/login`; cookie `hub_sessao` (`httpOnly`, `SameSite=Strict`). No banco fica só o hash do token.
+- A sessão dura no máximo 12 h e cai depois de 2 h sem uso. Desativar o usuário, trocar o perfil ou redefinir a senha derruba as sessões abertas.
+- Mesma resposta para usuário inexistente, senha errada e usuário desativado; 10 tentativas de login por minuto por IP.
+- O primeiro admin é criado no terminal: `pnpm --filter @hub/api create-admin <usuario>`.
+- Toda escrita do painel usa `withAudit` (`apps/api/src/services/audit.ts`): alteração e auditoria na mesma transação, e escrita sem auditoria é desfeita. Senha, hash, token e código de registro nunca vão para a auditoria.
+
+### Logs
+
+- Nunca registram corpo de requisição, senha, token, cookie ou código. Erros de banco vão para o log sem os valores da consulta.
+- Registram o IP de cada requisição (decisão de 2026-12-15), útil para investigar abuso. Os logs devem ter retenção curta no servidor da Prodest.
+
+### Rotas do painel já existentes (Fase 1)
+
+| Rota                                                                                       | Perfis        |
+| ------------------------------------------------------------------------------------------ | ------------- |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/password`             | todos         |
+| `GET/POST /admin/users`, `PATCH /admin/users/:id`                                          | admin         |
+| `GET /admin/devices`, `POST /admin/devices/registration-codes`, `PATCH /admin/devices/:id` | admin         |
+| `GET /admin/audit`                                                                         | admin         |
+| `POST /admin/assets` (PNG, JPEG ou WebP até 5 MB, formato conferido pelo conteúdo)         | admin, editor |
+
+Jogos, conteúdo, moderação do ranking e estatísticas entram na Fase 4, junto com as telas.
 
 ## Estados de um jogo
 

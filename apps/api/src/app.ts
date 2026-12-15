@@ -1,4 +1,6 @@
 import type { ApiError } from "@hub/shared";
+import cookie from "@fastify/cookie";
+import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyError } from "fastify";
 import {
@@ -11,15 +13,23 @@ import {
 import type { Config } from "./config";
 import type { Database } from "./db/client";
 import { HttpError } from "./errors";
+import { serializeError } from "./log";
 import { rateLimitOptions } from "./plugins/rate-limit";
+import { adminAssetRoutes } from "./routes/admin/assets";
+import { adminAuditRoutes } from "./routes/admin/audit";
+import { adminDeviceRoutes } from "./routes/admin/devices";
+import { adminUserRoutes } from "./routes/admin/users";
 import { assetRoutes } from "./routes/assets";
+import { authRoutes } from "./routes/auth";
 import { deviceRoutes } from "./routes/devices";
 import { healthRoutes } from "./routes/health";
 import { rankingRoutes } from "./routes/ranking";
 import { syncRoutes } from "./routes/sync";
 
 export interface AppDeps {
-  config: Pick<Config, "LOG_LEVEL" | "NODE_ENV" | "ASSETS_DIR">;
+  /** Só para testes: para onde vão os logs (padrão: saída do processo). */
+  logStream?: { write(line: string): void };
+  config: Pick<Config, "LOG_LEVEL" | "NODE_ENV" | "ASSETS_DIR" | "COOKIE_SECURE">;
   db: Database;
 }
 
@@ -30,9 +40,14 @@ export interface AppDeps {
  */
 const REDACT = ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'];
 
-export function buildApp({ config, db }: AppDeps) {
+export function buildApp({ config, db, logStream }: AppDeps) {
   const app = Fastify({
-    logger: { level: config.LOG_LEVEL, redact: { paths: REDACT, censor: "[oculto]" } },
+    logger: {
+      level: config.LOG_LEVEL,
+      redact: { paths: REDACT, censor: "[oculto]" },
+      serializers: { err: serializeError },
+      ...(logStream ? { stream: logStream } : {}),
+    },
     // Lotes de sincronização são pequenos; imagens terão limite próprio na rota de upload.
     bodyLimit: 1024 * 1024,
   }).withTypeProvider<ZodTypeProvider>();
@@ -70,11 +85,20 @@ export function buildApp({ config, db }: AppDeps) {
   );
 
   app.register(rateLimit, rateLimitOptions);
+  app.register(cookie);
+  app.register(multipart);
   app.register(healthRoutes);
   app.register(deviceRoutes);
   app.register(syncRoutes);
   app.register(rankingRoutes);
   app.register(assetRoutes(config.ASSETS_DIR));
+
+  // Painel (sessão por cookie; nunca token de tablet).
+  app.register(authRoutes(config.COOKIE_SECURE));
+  app.register(adminUserRoutes);
+  app.register(adminDeviceRoutes);
+  app.register(adminAuditRoutes);
+  app.register(adminAssetRoutes(config.ASSETS_DIR));
   return app;
 }
 

@@ -6,7 +6,12 @@ import { createTestDatabase } from "./db";
 export function createTestApp() {
   const { db, close } = createTestDatabase();
   const app = buildApp({
-    config: { LOG_LEVEL: "silent", NODE_ENV: "test", ASSETS_DIR: TEST_ASSETS_DIR },
+    config: {
+      LOG_LEVEL: "silent",
+      NODE_ENV: "test",
+      ASSETS_DIR: TEST_ASSETS_DIR,
+      COOKIE_SECURE: false,
+    },
     db,
   });
   return {

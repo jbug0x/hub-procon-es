@@ -8,6 +8,14 @@ const configSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   /** Pasta das imagens (ADR 0008). No servidor, um volume incluído no backup. */
   ASSETS_DIR: z.string().default("./data/assets"),
+  /**
+   * Cookie de sessão só por HTTPS. Ligar ("true") quando o servidor tiver TLS.
+   * Em HTTP puro o navegador não mandaria o cookie e ninguém conseguiria entrar.
+   */
+  COOKIE_SECURE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
 });
 
 export type Config = z.infer<typeof configSchema>;

@@ -21,7 +21,12 @@ describe("GET /health", () => {
       execute: () => Promise.reject(new Error("sem conexão")),
     } as unknown as Database;
     const broken = buildApp({
-      config: { LOG_LEVEL: "silent", NODE_ENV: "test", ASSETS_DIR: TEST_ASSETS_DIR },
+      config: {
+        LOG_LEVEL: "silent",
+        NODE_ENV: "test",
+        ASSETS_DIR: TEST_ASSETS_DIR,
+        COOKIE_SECURE: false,
+      },
       db: brokenDb,
     });
     const res = await broken.inject({ method: "GET", url: "/health" });
