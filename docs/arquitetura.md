@@ -122,6 +122,18 @@ Nenhuma tabela guarda dado pessoal de jogador. `users` guarda apenas os servidor
 
 Os lotes são validados item a item. A API responde `accepted` (gravados, inclusive reenvios) e `rejected` (com motivo: dados inválidos, apelido bloqueado, jogo inexistente). O tablet tira os dois da fila; o que não veio em nenhuma das listas fica para a próxima vez ([ADR 0008](decisoes/0008-autenticacao-imagens-e-sincronizacao.md)).
 
+Motivos de rejeição: `dados_invalidos`, `apelido_invalido`, `apelido_bloqueado`, `jogo_inexistente`, `id_conflitante` (UUID já gravado por outro tablet: sinal de bug no gerador de UUID, vai para o log) e `erro_gravacao` (o banco recusou só aquele item; os outros do lote são gravados).
+
+**Versão do conteúdo:** toda alteração de jogo ou conteúdo no painel passa por `withContentVersion` (em `apps/api/src/db/content-version.ts`) e grava a versão na linha alterada; senão a mudança não chega aos tablets. Se o tablet pedir uma versão maior que a do servidor (banco restaurado de backup, tablet vindo de outro ambiente), a API manda tudo com `reset: true` e o tablet substitui o conteúdo local inteiro.
+
+**Para o app do tablet (Fase 2):**
+
+- Validar cada pontuação/evento com o schema de `packages/shared` antes de pôr na fila (item sem ID legível nunca sai dela).
+- Enviar em lotes de no máximo 200 itens (acima disso a API responde 400 no lote todo).
+- `jogo_inexistente` é definitivo: a pontuação é descartada.
+- Imagem que responde 404 não impede aplicar o conteúdo; o jogo mostra sem a imagem.
+- O manifesto de imagens vem completo a cada sincronização; o tablet baixa só os hashes que não tem.
+
 ## Registro de tablets
 
 1. O admin gera um código de registro de uso único no painel.

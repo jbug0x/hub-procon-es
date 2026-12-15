@@ -12,11 +12,13 @@ import type { Config } from "./config";
 import type { Database } from "./db/client";
 import { HttpError } from "./errors";
 import { rateLimitOptions } from "./plugins/rate-limit";
+import { assetRoutes } from "./routes/assets";
 import { deviceRoutes } from "./routes/devices";
 import { healthRoutes } from "./routes/health";
+import { syncRoutes } from "./routes/sync";
 
 export interface AppDeps {
-  config: Pick<Config, "LOG_LEVEL" | "NODE_ENV">;
+  config: Pick<Config, "LOG_LEVEL" | "NODE_ENV" | "ASSETS_DIR">;
   db: Database;
 }
 
@@ -69,6 +71,8 @@ export function buildApp({ config, db }: AppDeps) {
   app.register(rateLimit, rateLimitOptions);
   app.register(healthRoutes);
   app.register(deviceRoutes);
+  app.register(syncRoutes);
+  app.register(assetRoutes(config.ASSETS_DIR));
   return app;
 }
 

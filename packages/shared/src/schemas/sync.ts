@@ -41,6 +41,10 @@ export const SYNC_REJECT_REASONS = [
   "apelido_invalido",
   "apelido_bloqueado",
   "jogo_inexistente",
+  /** O UUID já existe, gravado por OUTRO tablet: indica bug no gerador de UUID do tablet. */
+  "id_conflitante",
+  /** O banco recusou este item (restrição nova, por exemplo). Os outros do lote seguem. */
+  "erro_gravacao",
 ] as const;
 export const syncRejectReasonSchema = z.enum(SYNC_REJECT_REASONS);
 export type SyncRejectReason = z.infer<typeof syncRejectReasonSchema>;

@@ -3,13 +3,27 @@ import { sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { contentVersion } from "./schema";
 
-type Executor = Pick<Database, "insert" | "select">;
+/** Uma transação aberta (`db.transaction(async (tx) => …)`). */
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 /**
- * Pega a próxima versão do conteúdo. Chamar DENTRO da transação que altera o jogo ou
- * o conteúdo: a linha fica travada até o commit, então as versões saem em ordem.
+ * REGRA: toda alteração que o tablet precisa ver (criar/editar jogo, mudar status,
+ * capa, ordem, config; criar/editar/arquivar conteúdo) passa por aqui e grava a
+ * `version` recebida na linha alterada. Sem isso a mudança nunca chega ao tablet.
+ *
+ * Abre a transação, pega a próxima versão e roda `write` com ela. A linha do contador
+ * fica travada até o commit, então uma leitura de `/sync/content` nunca vê a versão
+ * nova antes dos dados dela (o tablet não pula alterações).
  */
-export async function nextContentVersion(tx: Executor): Promise<number> {
+export async function withContentVersion<T>(
+  db: Database,
+  write: (tx: Transaction, version: number) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => write(tx, await bump(tx)));
+}
+
+/** Só dentro de transação: chamado solto, a versão seria publicada antes dos dados. */
+async function bump(tx: Transaction): Promise<number> {
   const [row] = await tx
     .insert(contentVersion)
     .values({ id: 1, value: 1 })
@@ -23,7 +37,7 @@ export async function nextContentVersion(tx: Executor): Promise<number> {
 }
 
 /** Versão atual (0 se nada foi publicado ainda). */
-export async function currentContentVersion(db: Executor): Promise<number> {
+export async function currentContentVersion(db: Database | Transaction): Promise<number> {
   const [row] = await db.select({ value: contentVersion.value }).from(contentVersion);
   return row?.value ?? 0;
 }

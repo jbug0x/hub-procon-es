@@ -27,6 +27,8 @@ _Nada no momento._
 - [ ] API: `/health`, registro de tablets, `/sync/*`, `/ranking/:gameId`
   - [x] Esqueleto Fastify 5 (validação Zod, erros padronizados, logs sem tokens) e `GET /health`
   - [x] Registro de tablets (`POST /devices/register`, `GET /devices/me`), token por aparelho e limite de requisições
+  - [x] Sincronização: `POST /sync/scores`, `POST /sync/events`, `GET /sync/content`, `GET /assets/:sha256` (revisada pelo agente revisor-sync)
+  - [ ] `GET /ranking/:gameId`
   - [ ] Rota do painel para gerar o código de registro (depende do login, etapa 7; a função já existe em `services/devices.ts`)
 - [ ] API: autenticação do painel e permissões por perfil
 - [ ] API: auditoria e upload de imagens
@@ -79,14 +81,15 @@ _Nada no momento._
 
 ## Histórico
 
-| Data       | O quê                                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação                                                                                          |
-| 2026-12-11 | Fase 0: monorepo (pnpm 12, Turborepo, TS 6.0, ESLint com bloqueio de SDKs de terceiros, Prettier, Vitest), `packages/shared` inicial, docker-compose do Postgres                |
-| 2026-12-11 | Identidade visual do hub baseada no site do Procon-ES: paleta, contrastes e telas de exemplo em `docs/design/` (ADR 0007)                                                       |
-| 2026-12-11 | Tipografia nova (Nunito + Open Sans + Press Start 2P) em `packages/ui/fonts`; imagens das telas; apresentação .pptx interrompida (ver "Em andamento")                           |
-| 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                                    |
-| 2026-12-14 | Fase 1, etapa 1: `packages/shared` com schemas Zod dos contratos, filtro de apelidos e lista de bloqueio provisória (16 testes); ADR 0008                                       |
-| 2026-12-15 | Fase 1, etapa 2: `apps/api` com Drizzle 0.45 + pg; schema das 12 tabelas, migration inicial, contador de versão do conteúdo, testes do banco em `hub_test`                      |
-| 2026-12-15 | Fase 1, etapa 3: esqueleto da API (Fastify 5 + fastify-type-provider-zod), configuração validada, `GET /health` com checagem do banco                                           |
-| 2026-12-15 | Fase 1, etapa 4: registro de tablets com código de uso único (24 h), token só como hash, 401/403 para token inválido/tablet desativado, limite de 10 tentativas/min no registro |
+| Data       | O quê                                                                                                                                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação                                                                                                                                                       |
+| 2026-12-11 | Fase 0: monorepo (pnpm 12, Turborepo, TS 6.0, ESLint com bloqueio de SDKs de terceiros, Prettier, Vitest), `packages/shared` inicial, docker-compose do Postgres                                                                             |
+| 2026-12-11 | Identidade visual do hub baseada no site do Procon-ES: paleta, contrastes e telas de exemplo em `docs/design/` (ADR 0007)                                                                                                                    |
+| 2026-12-11 | Tipografia nova (Nunito + Open Sans + Press Start 2P) em `packages/ui/fonts`; imagens das telas; apresentação .pptx interrompida (ver "Em andamento")                                                                                        |
+| 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                                                                                                 |
+| 2026-12-14 | Fase 1, etapa 1: `packages/shared` com schemas Zod dos contratos, filtro de apelidos e lista de bloqueio provisória (16 testes); ADR 0008                                                                                                    |
+| 2026-12-15 | Fase 1, etapa 2: `apps/api` com Drizzle 0.45 + pg; schema das 12 tabelas, migration inicial, contador de versão do conteúdo, testes do banco em `hub_test`                                                                                   |
+| 2026-12-15 | Fase 1, etapa 3: esqueleto da API (Fastify 5 + fastify-type-provider-zod), configuração validada, `GET /health` com checagem do banco                                                                                                        |
+| 2026-12-15 | Fase 1, etapa 4: registro de tablets com código de uso único (24 h), token só como hash, 401/403 para token inválido/tablet desativado, limite de 10 tentativas/min no registro                                                              |
+| 2026-12-15 | Fase 1, etapa 5: sincronização idempotente (lotes item a item, conflito de UUID entre tablets, fallback item a item em erro de banco), `/sync/content` com `reset`, download de imagens; `withContentVersion` obrigatório para alterar jogos |

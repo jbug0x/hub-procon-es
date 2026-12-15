@@ -2,6 +2,7 @@ import { healthResponseSchema } from "@hub/shared";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../app";
+import { TEST_ASSETS_DIR } from "../test/assets-dir";
 import type { Database } from "../db/client";
 import { createTestApp } from "../test/app";
 
@@ -19,7 +20,10 @@ describe("GET /health", () => {
     const brokenDb = {
       execute: () => Promise.reject(new Error("sem conexão")),
     } as unknown as Database;
-    const broken = buildApp({ config: { LOG_LEVEL: "silent", NODE_ENV: "test" }, db: brokenDb });
+    const broken = buildApp({
+      config: { LOG_LEVEL: "silent", NODE_ENV: "test", ASSETS_DIR: TEST_ASSETS_DIR },
+      db: brokenDb,
+    });
     const res = await broken.inject({ method: "GET", url: "/health" });
     expect(res.statusCode).toBe(503);
     expect(res.json()).toEqual({

@@ -48,6 +48,12 @@ export type SyncAsset = z.infer<typeof syncAssetSchema>;
  */
 export const syncContentResponseSchema = z.object({
   version: z.int().min(0),
+  /**
+   * `true` quando o tablet pediu uma versão MAIOR que a do servidor (banco restaurado de
+   * backup, ou tablet vindo de outro ambiente). A resposta traz tudo: o tablet deve
+   * substituir o conteúdo local inteiro, não mesclar.
+   */
+  reset: z.boolean(),
   games: z.array(syncGameSchema),
   content: z.array(syncContentItemSchema),
   assets: z.array(syncAssetSchema),
