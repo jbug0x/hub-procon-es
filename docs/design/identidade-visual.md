@@ -36,6 +36,8 @@ Neutros levemente azulados (matiz do azul Procon). Branco puro: `#ffffff`.
 
 ## Papéis (tokens semânticos)
 
+No código os papéis ficam em `colors` de `@hub/ui`, com nomes em inglês (`primaria` → `primary`, `acento` → `accent`, `texto-suave` → `textMuted` e assim por diante; o nome do documento está no comentário de cada token). No painel, `cssVariables()` gera `--azul-700`, `--cor-primary` etc. A paleta do código é conferida contra a tabela de escalas abaixo por um teste: mudou aqui, mude lá.
+
 | Token            | Valor                              | Uso                                                             |
 | ---------------- | ---------------------------------- | --------------------------------------------------------------- |
 | `primaria`       | azul-700                           | Cabeçalho, faixa, botão principal, pódio                        |

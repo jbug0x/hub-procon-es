@@ -36,6 +36,7 @@ _Nada no momento._
 ### Fase 2 — App do tablet
 
 - [x] Ambiente Android (Android Studio, SDK em `D:\Android\Sdk`, variáveis)
+- [x] `packages/ui`: paleta, papéis de cor, tipografia, medidas e variáveis CSS (testes conferem com o documento e os contrastes)
 - [ ] Projeto Expo, build local de APK funcionando
 - [ ] SQLite local, fila de sincronização, detecção da rede do Procon
 - [ ] Tela de registro do tablet (endereço da API + código)
@@ -101,3 +102,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 1, etapa 6: ranking geral `GET /ranking/:gameId` com limite (padrão 50, máx. 100)                                                                                                                                                       |
 | 2026-12-15 | Fase 1, etapa 7: login do painel (sessão em cookie, argon2id), permissões por perfil na API, auditoria obrigatória na mesma transação, usuários/tablets/auditoria pelo admin, upload de imagens, comando `create-admin`                      |
 | 2026-12-15 | Fase 2 planejada (ADR 0009: Expo SDK 58, quiosque por fixação de tela, PIN por tablet). Ambiente Android preparado nesta máquina                                                                                                             |
+| 2026-12-15 | Fase 2, etapa 2: `packages/ui` com os tokens da identidade visual (nomes em inglês no código, mapeados aos do documento)                                                                                                                     |
