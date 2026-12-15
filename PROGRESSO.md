@@ -38,7 +38,8 @@ _Nada no momento._
 - [x] Ambiente Android (Android Studio, SDK em `D:\Android\Sdk`, variáveis)
 - [x] `packages/ui`: paleta, papéis de cor, tipografia, medidas e variáveis CSS (testes conferem com o documento e os contrastes)
 - [x] Projeto Expo (SDK 58, RN 0.88), build local de APK funcionando e instalado no tablet de teste (Positivo Vaio TL12, Android 15)
-- [ ] SQLite local, fila de sincronização, detecção da rede do Procon
+- [x] SQLite local: conteúdo, fila de pontuações e eventos, ranking local, log (sincronização e detecção da rede ficam na etapa 6)
+- [ ] Sincronização e detecção da rede do Procon
 - [ ] Tela de registro do tablet (endereço da API + código)
 - [ ] Hub com grade de jogos e estados (ativo/bloqueado)
 - [ ] Ranking com abas "Este tablet" e "Geral"
@@ -108,3 +109,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 2 planejada (ADR 0009: Expo SDK 58, quiosque por fixação de tela, PIN por tablet). Ambiente Android preparado nesta máquina                                                                                                                                |
 | 2026-12-15 | Fase 2, etapa 2: `packages/ui` com os tokens da identidade visual (nomes em inglês no código, mapeados aos do documento)                                                                                                                                        |
 | 2026-12-15 | Fase 2, etapa 3: `apps/tablet` no Expo SDK 58 (horizontal, fontes embutidas, só permissão de rede, sem backup na nuvem), fontes estáticas por peso, primeiro APK local instalado no tablet. pnpm com `nodeLinker: hoisted` por causa do build nativo no Windows |
+| 2026-12-15 | Fase 2, etapa 4: banco local do tablet (expo-sqlite + Drizzle, migrations embutidas, gravações em fila com transação manual), 15 testes em Node com `node:sqlite`                                                                                               |

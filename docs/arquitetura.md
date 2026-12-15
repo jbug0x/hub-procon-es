@@ -30,7 +30,11 @@ da última sincronização e guarda as pontuações numa fila local.
 
 - **Hub:** tela inicial com a grade de jogos ativos e bloqueados.
 - **Jogos:** cada jogo usa um módulo de `packages/games/*`, com o conteúdo vindo do banco.
-- **Armazenamento local (SQLite):** conteúdo dos jogos, imagens em cache, fila de pontuações pendentes, ranking local.
+- **Armazenamento local (SQLite, `apps/tablet/src/db`):** expo-sqlite + Drizzle. Tabelas `meta` (versão do conteúdo, endereço da API), `games`, `game_content`, `assets` (manifesto; `downloaded_at` nulo = falta baixar), `scores` (fila e ranking "Este tablet": sem `synced_at` = na fila; continuam guardadas depois de sincronizar; recusadas ficam fora do ranking), `play_events` (apagados quando a API confirma) e `sync_log` (últimas 500 linhas).
+  - **Gravações só por `store.write`:** BEGIN/COMMIT feitos à mão e uma gravação por vez. O `db.transaction` do driver do Expo é síncrono e deixaria escapar gravações com `await`.
+  - `applyContent` aplica a resposta de `/sync/content` numa transação só, com a versão do conteúdo junto; `reset` substitui tudo.
+  - Migrations do drizzle-kit embutidas em `migrations.generated.ts` (`pnpm --filter @hub/tablet db:generate`), aplicadas na abertura do app com `PRAGMA user_version`. Nunca editar migration já instalada num tablet.
+  - Testes em Node (Vitest) com o SQLite do próprio Node no lugar do expo-sqlite.
 - **Sincronização:** de tempos em tempos (e ao voltar ao hub), tenta `GET /health` no endereço interno. Se responder, envia a fila e baixa o conteúdo novo. Se não responder, segue offline em silêncio.
 - **Modo quiosque:** app fixado na tela (fixação de tela do Android, ADR 0009), volta ao hub após inatividade, saída protegida por gesto oculto + PIN definido no registro do tablet (só o hash fica no aparelho). Cada tablet precisa de senha de bloqueio de tela para a fixação valer.
 

@@ -7,22 +7,27 @@
     "start": "expo start --offline",
     "prebuild": "expo prebuild --platform android --clean --no-install",
     "apk": "node scripts/build-apk.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "eslint .",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "db:generate": "drizzle-kit generate && node scripts/embed-migrations.mjs"
   },
   "dependencies": {
     "@hub/shared": "workspace:*",
     "@hub/ui": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "expo": "~58.1.3",
     "expo-build-properties": "~58.0.12",
+    "expo-crypto": "~58.0.9",
     "expo-font": "~58.0.12",
+    "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-native": "0.88.2"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "drizzle-kit": "^0.31.11",
     "typescript": "~6.0.3"
   }
 }

@@ -1,9 +1,24 @@
 import { colors, radius, spacing, textStyles, touch } from "@hub/ui";
 import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { gameCount } from "./db/content";
+import { contentVersion } from "./db/meta";
+import { openLocalStore } from "./db/open";
 
 /** Tela provisória: prova que o APK abre, na horizontal, com as fontes e cores certas. */
 export function App() {
+  const [dbStatus, setDbStatus] = useState("Abrindo banco local…");
+  useEffect(() => {
+    openLocalStore()
+      .then(async (store) => {
+        const [version, games] = await Promise.all([contentVersion(store.db), gameCount(store.db)]);
+        setDbStatus(`Banco local pronto · conteúdo v${version} · ${games} jogo(s)`);
+      })
+      .catch((err: unknown) => setDbStatus(`Erro no banco local: ${String(err)}`));
+  }, []);
+
   return (
     <View style={styles.screen}>
       <StatusBar hidden />
@@ -21,6 +36,7 @@ export function App() {
         <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
           <Text style={[textStyles.button, styles.onPrimary]}>Jogar</Text>
         </Pressable>
+        <Text style={[textStyles.caption, styles.muted]}>{dbStatus}</Text>
       </View>
     </View>
   );
@@ -37,6 +53,7 @@ const styles = StyleSheet.create({
   title: { color: colors.textTitle },
   underline: { width: 56, height: 3, backgroundColor: colors.decoration, marginTop: -spacing.sm },
   text: { color: colors.text },
+  muted: { color: colors.textMuted },
   score: { color: colors.primary },
   onPrimary: { color: colors.onPrimary },
   button: {

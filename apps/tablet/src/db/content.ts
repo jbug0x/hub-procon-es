@@ -1,0 +1,132 @@
+import {
+  GAME_STATUSES_VISIBLE_ON_TABLET,
+  type GameStatus,
+  type SyncContentResponse,
+} from "@hub/shared";
+import { asc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
+
+import type { LocalDb, Store } from "./client";
+import { setMeta } from "./meta";
+import { assets, gameContent, games } from "./schema";
+
+/**
+ * Aplica o que veio de `GET /sync/content` numa transação só: ou tudo, ou nada.
+ * - `reset`: a API mandou tudo e o local é substituído (não mesclado).
+ * - Conteúdo arquivado é apagado daqui (o banco local é só cache; a API guarda tudo).
+ * - O manifesto de imagens vem completo: o que saiu dele sai daqui também.
+ * - A versão do conteúdo é gravada junto, para nunca pular uma mudança.
+ */
+export async function applyContent(store: Store, response: SyncContentResponse): Promise<void> {
+  await store.write(async (db) => {
+    if (response.reset) {
+      await db.delete(gameContent);
+      await db.delete(games);
+    }
+
+    for (const g of response.games) {
+      const row = {
+        id: g.id,
+        slug: g.slug,
+        typeId: g.typeId,
+        title: g.title,
+        description: g.description,
+        coverSha256: g.coverSha256,
+        status: g.status,
+        sortOrder: g.sortOrder,
+        config: g.config,
+        version: g.version,
+        updatedAt: g.updatedAt,
+      };
+      const { id: _id, ...set } = row;
+      await db.insert(games).values(row).onConflictDoUpdate({ target: games.id, set });
+    }
+
+    for (const c of response.content) {
+      if (c.archived) {
+        await db.delete(gameContent).where(eq(gameContent.id, c.id));
+        continue;
+      }
+      const set = { gameId: c.gameId, data: c.data, sortOrder: c.sortOrder, version: c.version };
+      await db
+        .insert(gameContent)
+        .values({ id: c.id, ...set })
+        .onConflictDoUpdate({ target: gameContent.id, set });
+    }
+
+    const manifest = response.assets.map((a) => a.sha256);
+    await (manifest.length
+      ? db.delete(assets).where(notInArray(assets.sha256, manifest))
+      : db.delete(assets));
+    for (const a of response.assets) {
+      // Mantém `downloadedAt` de quem já tem o arquivo.
+      await db
+        .insert(assets)
+        .values({ sha256: a.sha256, mime: a.mime, size: a.size })
+        .onConflictDoUpdate({ target: assets.sha256, set: { mime: a.mime, size: a.size } });
+    }
+
+    await setMeta(db, "contentVersion", String(response.version));
+  });
+}
+
+export interface LocalGame {
+  id: string;
+  slug: string;
+  typeId: string;
+  title: string;
+  description: string;
+  coverSha256: string | null;
+  status: GameStatus;
+  config: unknown;
+}
+
+/** Jogos do hub (ativos e bloqueados), na ordem definida no painel. */
+export async function visibleGames(db: LocalDb): Promise<LocalGame[]> {
+  const rows = await db
+    .select({
+      id: games.id,
+      slug: games.slug,
+      typeId: games.typeId,
+      title: games.title,
+      description: games.description,
+      coverSha256: games.coverSha256,
+      status: games.status,
+      config: games.config,
+    })
+    .from(games)
+    .where(inArray(games.status, [...GAME_STATUSES_VISIBLE_ON_TABLET]))
+    .orderBy(asc(games.sortOrder), asc(games.title));
+  return rows.map((r) => ({ ...r, status: r.status as GameStatus }));
+}
+
+/** Conteúdo de um jogo, na ordem do painel. */
+export async function contentOf(
+  db: LocalDb,
+  gameId: string,
+): Promise<{ id: string; data: unknown }[]> {
+  return db
+    .select({ id: gameContent.id, data: gameContent.data })
+    .from(gameContent)
+    .where(eq(gameContent.gameId, gameId))
+    .orderBy(asc(gameContent.sortOrder), asc(gameContent.id));
+}
+
+/** Imagens do manifesto que ainda não foram baixadas. */
+export async function missingAssets(db: LocalDb): Promise<{ sha256: string; mime: string }[]> {
+  return db
+    .select({ sha256: assets.sha256, mime: assets.mime })
+    .from(assets)
+    .where(isNull(assets.downloadedAt));
+}
+
+export async function markAssetDownloaded(store: Store, sha256: string, now: Date): Promise<void> {
+  await store.write((db) =>
+    db.update(assets).set({ downloadedAt: now.toISOString() }).where(eq(assets.sha256, sha256)),
+  );
+}
+
+/** Usado para conferir se o banco está vazio (primeira sincronização ainda não aconteceu). */
+export async function gameCount(db: LocalDb): Promise<number> {
+  const [row] = await db.select({ n: sql<number>`count(*)` }).from(games);
+  return Number(row?.n ?? 0);
+}

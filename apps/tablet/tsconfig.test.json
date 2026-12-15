@@ -1,0 +1,9 @@
+{
+  "//": "Testes rodam em Node (Vitest + SQLite do Node). O app em si n\u00e3o enxerga os tipos do Node.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}
