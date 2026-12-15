@@ -58,13 +58,14 @@ docs/        Arquitetura, ambiente, decisões (ADRs)
 
 Todos na raiz do repositório:
 
-| Comando                              | O quê                                                            |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| `pnpm install`                       | Instala dependências de todo o monorepo                          |
-| `pnpm check`                         | Formatação + typecheck + lint + testes (rodar antes de commitar) |
-| `pnpm typecheck` / `lint` / `test`   | Cada verificação isolada, via Turborepo                          |
-| `pnpm format`                        | Formata tudo com Prettier                                        |
-| `pnpm db:up` / `db:down` / `db:logs` | Postgres local (exige `infra/.env` e Docker aberto)              |
+| Comando                              | O quê                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `pnpm install`                       | Instala dependências de todo o monorepo                                         |
+| `pnpm check`                         | Formatação + typecheck + lint + testes (antes de commitar; exige Docker aberto) |
+| `pnpm typecheck` / `lint` / `test`   | Cada verificação isolada, via Turborepo                                         |
+| `pnpm format`                        | Formata tudo com Prettier                                                       |
+| `pnpm db:up` / `db:down` / `db:logs` | Postgres local (exige `infra/.env` e Docker aberto)                             |
+| `pnpm db:generate` / `db:migrate`    | Gera migration nova a partir do schema / aplica as pendentes                    |
 
 Para rodar algo num pacote só: `pnpm --filter @hub/shared test`.
 

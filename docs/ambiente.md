@@ -37,19 +37,36 @@ cd hub-procon-es; pnpm install
 Copy-Item infra/.env.example infra/.env
 ```
 
+```powershell
+Copy-Item apps/api/.env.example apps/api/.env
+```
+
+Os dois `.env` precisam ter o mesmo usuário e senha do Postgres.
+
 Com o Docker Desktop aberto:
 
 ```powershell
 pnpm db:up
 ```
 
-Para conferir que está tudo certo:
+Cria as tabelas no banco de desenvolvimento:
+
+```powershell
+pnpm db:migrate
+```
+
+Para conferir que está tudo certo (os testes da API usam o Postgres, então o Docker precisa estar aberto):
 
 ```powershell
 pnpm check
 ```
 
-Os passos de migrations, API, painel e APK serão acrescentados aqui conforme cada parte existir.
+Os passos de API, painel e APK serão acrescentados aqui conforme cada parte existir.
+
+## Banco de dados
+
+- Mudou o schema em `apps/api/src/db/schema.ts`? Gere uma **nova** migration com `pnpm db:generate` e aplique com `pnpm db:migrate`. Nunca edite uma migration já aplicada.
+- Os testes da API recriam o banco `hub_test` a cada execução (só apagam bancos cujo nome termina em `_test`).
 
 ## Arquivos que não vão para o git
 
