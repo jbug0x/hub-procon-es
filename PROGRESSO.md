@@ -28,7 +28,7 @@ _Nada no momento._
   - [x] Esqueleto Fastify 5 (validação Zod, erros padronizados, logs sem tokens) e `GET /health`
   - [x] Registro de tablets (`POST /devices/register`, `GET /devices/me`), token por aparelho e limite de requisições
   - [x] Sincronização: `POST /sync/scores`, `POST /sync/events`, `GET /sync/content`, `GET /assets/:sha256` (revisada pelo agente revisor-sync)
-  - [ ] `GET /ranking/:gameId`
+  - [x] `GET /ranking/:gameId` (eterno, sem entradas ocultadas, empate para quem fez antes; 404 para jogo oculto/arquivado)
   - [ ] Rota do painel para gerar o código de registro (depende do login, etapa 7; a função já existe em `services/devices.ts`)
 - [ ] API: autenticação do painel e permissões por perfil
 - [ ] API: auditoria e upload de imagens
@@ -93,3 +93,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 1, etapa 3: esqueleto da API (Fastify 5 + fastify-type-provider-zod), configuração validada, `GET /health` com checagem do banco                                                                                                        |
 | 2026-12-15 | Fase 1, etapa 4: registro de tablets com código de uso único (24 h), token só como hash, 401/403 para token inválido/tablet desativado, limite de 10 tentativas/min no registro                                                              |
 | 2026-12-15 | Fase 1, etapa 5: sincronização idempotente (lotes item a item, conflito de UUID entre tablets, fallback item a item em erro de banco), `/sync/content` com `reset`, download de imagens; `withContentVersion` obrigatório para alterar jogos |
+| 2026-12-15 | Fase 1, etapa 6: ranking geral `GET /ranking/:gameId` com limite (padrão 50, máx. 100)                                                                                                                                                       |

@@ -15,6 +15,7 @@ import { rateLimitOptions } from "./plugins/rate-limit";
 import { assetRoutes } from "./routes/assets";
 import { deviceRoutes } from "./routes/devices";
 import { healthRoutes } from "./routes/health";
+import { rankingRoutes } from "./routes/ranking";
 import { syncRoutes } from "./routes/sync";
 
 export interface AppDeps {
@@ -72,6 +73,7 @@ export function buildApp({ config, db }: AppDeps) {
   app.register(healthRoutes);
   app.register(deviceRoutes);
   app.register(syncRoutes);
+  app.register(rankingRoutes);
   app.register(assetRoutes(config.ASSETS_DIR));
   return app;
 }
