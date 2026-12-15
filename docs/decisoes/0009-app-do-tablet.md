@@ -8,7 +8,7 @@ Antes de começar o app do tablet (Fase 2) faltava escolher a versão do Expo, o
 
 ## Decisão
 
-- **Expo SDK 58** (React Native 0.89), a versão estável em dezembro de 2026. O SDK 59 ainda estava em teste. Telemetria do Expo desligada (`EXPO_NO_TELEMETRY=1`).
+- **Expo SDK 58** (React Native 0.88), a versão estável em dezembro de 2026. O SDK 59 ainda estava em teste. Telemetria do Expo desligada (`EXPO_NO_TELEMETRY=1`).
 - **APK gerado localmente** com o Android Studio e o Java que vem com ele (JBR), instalados no disco `D:` nesta máquina.
 - **Modo quiosque pela fixação de tela do Android** (screen pinning), sem transformar o tablet em "dono do dispositivo" (Device Owner). Não exige resetar os tablets nem configuração por cabo, e é fácil de desfazer se for preciso trocar algo.
 - **PIN para sair do quiosque**, definido na tela de registro de cada tablet e guardado só como hash no próprio aparelho. A saída é por um gesto escondido seguido do PIN; o app então libera a fixação.

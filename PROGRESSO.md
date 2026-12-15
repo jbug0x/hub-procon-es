@@ -37,7 +37,7 @@ _Nada no momento._
 
 - [x] Ambiente Android (Android Studio, SDK em `D:\Android\Sdk`, variáveis)
 - [x] `packages/ui`: paleta, papéis de cor, tipografia, medidas e variáveis CSS (testes conferem com o documento e os contrastes)
-- [ ] Projeto Expo, build local de APK funcionando
+- [x] Projeto Expo (SDK 58, RN 0.88), build local de APK funcionando e instalado no tablet de teste (Positivo Vaio TL12, Android 15)
 - [ ] SQLite local, fila de sincronização, detecção da rede do Procon
 - [ ] Tela de registro do tablet (endereço da API + código)
 - [ ] Hub com grade de jogos e estados (ativo/bloqueado)
@@ -75,6 +75,10 @@ _Nada no momento._
 - Versão do PostgreSQL no servidor da Prodest (local usa 18).
 - **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
 - **HTTPS no servidor da Prodest:** sem TLS, a senha do painel trafega aberta na rede interna e o cookie não pode ser `Secure`. Ao ter certificado, ligar `COOKIE_SECURE=true`.
+- HTTP liberado no app para qualquer endereço (provisório, ADR 0009). Quando soubermos o endereço da API na Prodest, restringir só a ele (`network_security_config`); com HTTPS, remover.
+- Com `nodeLinker: hoisted`, um app consegue importar pacote que não declarou. Avaliar uma regra de lint para isso (achado da revisão LGPD).
+- Keystore definitivo do APK (hoje assinado com a chave de depuração). Guardar fora do git, com cópia segura.
+- Logo oficial do Procon-ES para o ícone do app e a abertura (hoje ícones padrão do Expo).
 - Preparar cada tablet: senha de bloqueio de tela e "pedir senha antes de liberar" a fixação (ADR 0009).
 - Pontuação do quiz: só acertos ou bônus por tempo de resposta?
 - Lista de bloqueio de palavrões: versão **provisória** em `packages/shared/src/nickname/blocklist.ts`, precisa de revisão do Procon-ES.
@@ -87,19 +91,20 @@ _Nada no momento._
 
 ## Histórico
 
-| Data       | O quê                                                                                                                                                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação                                                                                                                                                       |
-| 2026-12-11 | Fase 0: monorepo (pnpm 12, Turborepo, TS 6.0, ESLint com bloqueio de SDKs de terceiros, Prettier, Vitest), `packages/shared` inicial, docker-compose do Postgres                                                                             |
-| 2026-12-11 | Identidade visual do hub baseada no site do Procon-ES: paleta, contrastes e telas de exemplo em `docs/design/` (ADR 0007)                                                                                                                    |
-| 2026-12-11 | Tipografia nova (Nunito + Open Sans + Press Start 2P) em `packages/ui/fonts`; imagens das telas; apresentação .pptx interrompida (ver "Em andamento")                                                                                        |
-| 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                                                                                                 |
-| 2026-12-14 | Fase 1, etapa 1: `packages/shared` com schemas Zod dos contratos, filtro de apelidos e lista de bloqueio provisória (16 testes); ADR 0008                                                                                                    |
-| 2026-12-15 | Fase 1, etapa 2: `apps/api` com Drizzle 0.45 + pg; schema das 12 tabelas, migration inicial, contador de versão do conteúdo, testes do banco em `hub_test`                                                                                   |
-| 2026-12-15 | Fase 1, etapa 3: esqueleto da API (Fastify 5 + fastify-type-provider-zod), configuração validada, `GET /health` com checagem do banco                                                                                                        |
-| 2026-12-15 | Fase 1, etapa 4: registro de tablets com código de uso único (24 h), token só como hash, 401/403 para token inválido/tablet desativado, limite de 10 tentativas/min no registro                                                              |
-| 2026-12-15 | Fase 1, etapa 5: sincronização idempotente (lotes item a item, conflito de UUID entre tablets, fallback item a item em erro de banco), `/sync/content` com `reset`, download de imagens; `withContentVersion` obrigatório para alterar jogos |
-| 2026-12-15 | Fase 1, etapa 6: ranking geral `GET /ranking/:gameId` com limite (padrão 50, máx. 100)                                                                                                                                                       |
-| 2026-12-15 | Fase 1, etapa 7: login do painel (sessão em cookie, argon2id), permissões por perfil na API, auditoria obrigatória na mesma transação, usuários/tablets/auditoria pelo admin, upload de imagens, comando `create-admin`                      |
-| 2026-12-15 | Fase 2 planejada (ADR 0009: Expo SDK 58, quiosque por fixação de tela, PIN por tablet). Ambiente Android preparado nesta máquina                                                                                                             |
-| 2026-12-15 | Fase 2, etapa 2: `packages/ui` com os tokens da identidade visual (nomes em inglês no código, mapeados aos do documento)                                                                                                                     |
+| Data       | O quê                                                                                                                                                                                                                                                           |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-11 | Definição da stack, arquitetura, decisões (ADRs 0001–0006) e estrutura de documentação                                                                                                                                                                          |
+| 2026-12-11 | Fase 0: monorepo (pnpm 12, Turborepo, TS 6.0, ESLint com bloqueio de SDKs de terceiros, Prettier, Vitest), `packages/shared` inicial, docker-compose do Postgres                                                                                                |
+| 2026-12-11 | Identidade visual do hub baseada no site do Procon-ES: paleta, contrastes e telas de exemplo em `docs/design/` (ADR 0007)                                                                                                                                       |
+| 2026-12-11 | Tipografia nova (Nunito + Open Sans + Press Start 2P) em `packages/ui/fonts`; imagens das telas; apresentação .pptx interrompida (ver "Em andamento")                                                                                                           |
+| 2026-12-14 | Apresentação `docs/design/identidade-visual.pptx` (21 slides com o porquê de cada escolha); tipografia documentada em `identidade-visual.md`                                                                                                                    |
+| 2026-12-14 | Fase 1, etapa 1: `packages/shared` com schemas Zod dos contratos, filtro de apelidos e lista de bloqueio provisória (16 testes); ADR 0008                                                                                                                       |
+| 2026-12-15 | Fase 1, etapa 2: `apps/api` com Drizzle 0.45 + pg; schema das 12 tabelas, migration inicial, contador de versão do conteúdo, testes do banco em `hub_test`                                                                                                      |
+| 2026-12-15 | Fase 1, etapa 3: esqueleto da API (Fastify 5 + fastify-type-provider-zod), configuração validada, `GET /health` com checagem do banco                                                                                                                           |
+| 2026-12-15 | Fase 1, etapa 4: registro de tablets com código de uso único (24 h), token só como hash, 401/403 para token inválido/tablet desativado, limite de 10 tentativas/min no registro                                                                                 |
+| 2026-12-15 | Fase 1, etapa 5: sincronização idempotente (lotes item a item, conflito de UUID entre tablets, fallback item a item em erro de banco), `/sync/content` com `reset`, download de imagens; `withContentVersion` obrigatório para alterar jogos                    |
+| 2026-12-15 | Fase 1, etapa 6: ranking geral `GET /ranking/:gameId` com limite (padrão 50, máx. 100)                                                                                                                                                                          |
+| 2026-12-15 | Fase 1, etapa 7: login do painel (sessão em cookie, argon2id), permissões por perfil na API, auditoria obrigatória na mesma transação, usuários/tablets/auditoria pelo admin, upload de imagens, comando `create-admin`                                         |
+| 2026-12-15 | Fase 2 planejada (ADR 0009: Expo SDK 58, quiosque por fixação de tela, PIN por tablet). Ambiente Android preparado nesta máquina                                                                                                                                |
+| 2026-12-15 | Fase 2, etapa 2: `packages/ui` com os tokens da identidade visual (nomes em inglês no código, mapeados aos do documento)                                                                                                                                        |
+| 2026-12-15 | Fase 2, etapa 3: `apps/tablet` no Expo SDK 58 (horizontal, fontes embutidas, só permissão de rede, sem backup na nuvem), fontes estáticas por peso, primeiro APK local instalado no tablet. pnpm com `nodeLinker: hoisted` por causa do build nativo no Windows |

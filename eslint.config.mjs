@@ -28,6 +28,23 @@ const pacotesDeTerceirosProibidos = [
     group: ["@expo-google-fonts/*"],
     message: "Fontes devem ser arquivos locais empacotados, não pacotes de fontes remotas.",
   },
+  {
+    group: ["expo-device", "expo-application", "react-native-device-info"],
+    message: "Proibido ler identificadores do aparelho (ADR 0004).",
+  },
+  {
+    group: [
+      "expo-location",
+      "expo-camera",
+      "expo-image-picker",
+      "expo-av",
+      "expo-audio",
+      "expo-contacts",
+      "expo-notifications",
+    ],
+    message:
+      "Permissão sensível ou serviço do Google (push via FCM) proibido no tablet (ADR 0004).",
+  },
 ];
 
 export default tseslint.config(
@@ -57,11 +74,29 @@ export default tseslint.config(
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Identificadores do aparelho expostos pelo próprio React Native (ADR 0004).
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Identifier[name=/^(getAndroidID|getAndroidId)$/]",
+          message: "Proibido ler o Android ID (ADR 0004).",
+        },
+        {
+          selector: "MemberExpression[property.name='Serial']",
+          message: "Proibido ler o número de série do aparelho (ADR 0004).",
+        },
+      ],
     },
   },
   {
-    files: ["**/*.config.{js,mjs,cjs,ts}", "apps/api/**"],
+    files: ["**/*.config.{js,mjs,cjs,ts}", "apps/api/**", "**/scripts/**"],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // Config plugins do Expo: o CLI carrega em CommonJS.
+    files: ["apps/tablet/plugins/**/*.js"],
+    languageOptions: { sourceType: "commonjs", globals: { ...globals.node } },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   prettier,
 );

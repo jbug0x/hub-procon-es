@@ -2,3 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "packages/games/*"
+
+# Dependências em pastas comuns (sem links simbólicos). O build nativo do React Native
+# no Windows (CMake/ninja) entra em loop com os links do pnpm. Recomendação do Expo.
+nodeLinker: hoisted

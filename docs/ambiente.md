@@ -38,10 +38,12 @@ Variáveis de ambiente necessárias para o build Android: `JAVA_HOME` e `ANDROID
 
 ### Versões fixadas e por quê
 
+- **pnpm com `nodeLinker: hoisted`** (em `pnpm-workspace.yaml`): `node_modules` em pastas comuns, sem links. Com os links padrão do pnpm, o build nativo do React Native no Windows (CMake/ninja) entra em loop ("build.ninja still dirty after 100 tries").
+
 - **TypeScript 6.0** (não a 7): o `typescript-eslint` ainda não suporta o TypeScript 7. Reavaliar quando houver suporte.
 - **ESLint 10**, Prettier 3, Turborepo 2, Vitest 5.
 - **PostgreSQL 18** no ambiente local. Alinhar com a versão que a Prodest oferecer no servidor (pendência).
-- **Expo SDK 58** (React Native 0.89), ver ADR 0009. Os tablets rodam a versão mais recente do Android.
+- **Expo SDK 58** (React Native 0.88), ver ADR 0009. Os tablets rodam a versão mais recente do Android.
 - O pnpm 12 recusa versões de pacotes publicadas há pouco tempo (proteção contra ataques à cadeia de dependências). **Não** adicione exceções em `minimumReleaseAgeExclude`; se uma versão nova for barrada, use a anterior.
 
 ## Primeira vez numa máquina
@@ -98,12 +100,31 @@ pnpm --filter @hub/api create-admin seu.usuario
 
 Rode esse comando **à mão**, nunca num script ou pipeline que grave a saída: a senha provisória ficaria registrada.
 
-Os passos do painel e do APK serão acrescentados aqui conforme cada parte existir.
+### Gerar o APK do tablet
+
+Num terminal **comum** (fora do Claude Code: o isolamento dele bloqueia a conexão local que o Gradle usa), na raiz do repositório:
+
+```powershell
+pnpm --filter @hub/tablet apk
+```
+
+O script faz o `expo prebuild` (recria `apps/tablet/android/`, que não vai para o git) e o build do Gradle. O APK sai em `apps/tablet/dist/hub-procon-es-<versão>.apk`. A primeira vez leva uns 10 minutos (o Gradle baixa as bibliotecas do Android do Maven Central e do repositório do Google). Para gravar a saída, use `*> apps\tablet\build.log`, **nunca** um arquivo dentro de `android/` (o prebuild apaga essa pasta).
+
+Instalar no tablet ligado no USB (depuração USB ativa):
+
+```powershell
+adb install -r apps\tablet\dist\hub-procon-es-0.1.0.apk
+```
+
+Por enquanto o APK é assinado com a chave de depuração do Android. A chave definitiva (keystore, fora do git) entra antes de instalar nos tablets do público.
+
+Os passos do painel serão acrescentados aqui quando ele existir.
 
 ## Banco de dados
 
 - Mudou o schema em `apps/api/src/db/schema.ts`? Gere uma **nova** migration com `pnpm db:generate` e aplique com `pnpm db:migrate`. Nunca edite uma migration já aplicada.
 - Os testes da API recriam o banco `hub_test` a cada execução (só apagam bancos cujo nome termina em `_test`).
+- **Telemetria do Expo:** os scripts do tablet já desligam (`EXPO_NO_TELEMETRY=1`, `expo start --offline`). Se rodar `expo` à mão, defina `EXPO_NO_TELEMETRY=1` antes. Nunca usar o app Expo Go (é da Expo e fala com os servidores deles).
 - **Não use `drizzle-kit studio`:** a interface dele é carregada de um site externo (`local.drizzle.studio`), o que fere a regra de nenhum serviço de terceiro. Para olhar o banco, use `psql` dentro do container.
 
 ## Arquivos que não vão para o git
