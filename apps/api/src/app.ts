@@ -1,4 +1,5 @@
 import type { ApiError } from "@hub/shared";
+import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyError } from "fastify";
 import {
   hasZodFastifySchemaValidationErrors,
@@ -10,6 +11,8 @@ import {
 import type { Config } from "./config";
 import type { Database } from "./db/client";
 import { HttpError } from "./errors";
+import { rateLimitOptions } from "./plugins/rate-limit";
+import { deviceRoutes } from "./routes/devices";
 import { healthRoutes } from "./routes/health";
 
 export interface AppDeps {
@@ -63,7 +66,9 @@ export function buildApp({ config, db }: AppDeps) {
       .send({ error: "nao_encontrado", message: "Rota não encontrada." } satisfies ApiError),
   );
 
+  app.register(rateLimit, rateLimitOptions);
   app.register(healthRoutes);
+  app.register(deviceRoutes);
   return app;
 }
 
