@@ -111,12 +111,37 @@ export async function contentOf(
     .orderBy(asc(gameContent.sortOrder), asc(gameContent.id));
 }
 
-/** Imagens do manifesto que ainda não foram baixadas. */
-export async function missingAssets(db: LocalDb): Promise<{ sha256: string; mime: string }[]> {
+export interface MissingAsset {
+  sha256: string;
+  mime: string;
+  size: number;
+  attempts: number;
+  lastAttemptAt: string | null;
+}
+
+/** Imagens do manifesto que ainda não foram baixadas; as menos tentadas primeiro. */
+export async function missingAssets(db: LocalDb): Promise<MissingAsset[]> {
   return db
-    .select({ sha256: assets.sha256, mime: assets.mime })
+    .select({
+      sha256: assets.sha256,
+      mime: assets.mime,
+      size: assets.size,
+      attempts: assets.attempts,
+      lastAttemptAt: assets.lastAttemptAt,
+    })
     .from(assets)
-    .where(isNull(assets.downloadedAt));
+    .where(isNull(assets.downloadedAt))
+    .orderBy(asc(assets.attempts), asc(assets.sha256));
+}
+
+/** Download falhou: conta a tentativa (a imagem espera mais antes da próxima). */
+export async function markAssetFailed(store: Store, sha256: string, now: Date): Promise<void> {
+  await store.write((db) =>
+    db
+      .update(assets)
+      .set({ attempts: sql`${assets.attempts} + 1`, lastAttemptAt: now.toISOString() })
+      .where(eq(assets.sha256, sha256)),
+  );
 }
 
 export async function markAssetDownloaded(store: Store, sha256: string, now: Date): Promise<void> {

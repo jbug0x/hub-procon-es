@@ -130,7 +130,19 @@ Motivos de rejeição: `dados_invalidos`, `apelido_invalido`, `apelido_bloqueado
 
 **Versão do conteúdo:** toda alteração de jogo ou conteúdo no painel passa por `withContentVersion` (em `apps/api/src/db/content-version.ts`) e grava a versão na linha alterada; senão a mudança não chega aos tablets. Se o tablet pedir uma versão maior que a do servidor (banco restaurado de backup, tablet vindo de outro ambiente), a API manda tudo com `reset: true` e o tablet substitui o conteúdo local inteiro.
 
-**Para o app do tablet (Fase 2):**
+**No tablet (`apps/tablet/src/sync`):**
+
+- `syncOnce` faz uma rodada, nesta ordem: `GET /health` → lotes de pontuações → lotes de eventos → `GET /sync/content` → imagens que faltam. Nunca lança erro; problemas vão para o `sync_log`.
+- Um agendador só, no `App` (não numa tela): a cada 60 s e quando o app volta para a frente. Nunca duas rodadas ao mesmo tempo e no mínimo 20 s entre o início de duas.
+- Orçamento por rodada: até 5 lotes de cada fila e 20 imagens (32 requisições no pior caso), bem abaixo do limite de 120 por minuto.
+- Sem resposta da API (ou tempo esgotado): rodada termina como `offline`, sem mexer em nada. 429: termina como `throttled` e tenta na próxima.
+- 401 ou 403: rodada para e a fila fica intacta; novas tentativas só a cada 15 min (o painel pode reativar o tablet). O hub mostra a mensagem certa para cada caso.
+- Erro em uma parte (500, resposta fora do contrato) não impede as outras: a rodada sai como `partial`. Erro do próprio tablet (banco, disco) sai como `error`, não como "sem conexão".
+- Lote em que a API não confirmou nenhum item não é reenviado na mesma rodada (evita laço).
+- Imagem baixada tem tamanho e SHA-256 conferidos, é gravada em `<sha256>.part` e só então renomeada para `<documentos do app>/assets/<sha256>`. Se falhar, a tentativa é contada e ela espera 1, 2, 4… minutos (até 6 h) antes da próxima; as menos tentadas vão primeiro, então uma imagem com defeito não trava as outras.
+- Leituras das telas passam pela mesma fila das gravações (`store.read`), para nunca ver um `reset` pela metade.
+
+**Regras para o app do tablet:**
 
 - Validar cada pontuação/evento com o schema de `packages/shared` antes de pôr na fila (item sem ID legível nunca sai dela).
 - Enviar em lotes de no máximo 200 itens (acima disso a API responde 400 no lote todo).

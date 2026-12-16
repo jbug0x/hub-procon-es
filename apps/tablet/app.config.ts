@@ -42,10 +42,16 @@ const config: ExpoConfig = {
       "com.google.android.gms.permission.AD_ID",
       // Vem do modelo do Expo; o app não vibra. Se um jogo precisar, tirar daqui.
       "android.permission.VIBRATE",
+      // Vêm do expo-secure-store (opção de proteger com digital, que não usamos).
+      "android.permission.USE_FINGERPRINT",
+      "android.permission.USE_BIOMETRIC",
     ],
     predictiveBackGestureEnabled: false,
   },
   plugins: [
+    // Barra de tarefas/navegação escondida desde a abertura (no Android 15 ela fica por
+    // cima do app). Deslizar da borda mostra por um instante. Ver src/device/system-bars.ts.
+    ["expo-navigation-bar", { hidden: true }],
     // Tira do manifesto o que não usamos e que poderia falar com serviço do Google.
     "./plugins/with-privacy-manifest",
     [

@@ -52,6 +52,9 @@ export const assets = sqliteTable("assets", {
   mime: text("mime").notNull(),
   size: integer("size").notNull(),
   downloadedAt: text("downloaded_at"),
+  /** Downloads que falharam (404, hash errado…): a imagem espera mais a cada falha. */
+  attempts: integer("attempts").notNull().default(0),
+  lastAttemptAt: text("last_attempt_at"),
 });
 
 /**

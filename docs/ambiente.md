@@ -39,6 +39,7 @@ Variáveis de ambiente necessárias para o build Android: `JAVA_HOME` e `ANDROID
 ### Versões fixadas e por quê
 
 - **pnpm com `nodeLinker: hoisted`** (em `pnpm-workspace.yaml`): `node_modules` em pastas comuns, sem links. Com os links padrão do pnpm, o build nativo do React Native no Windows (CMake/ninja) entra em loop ("build.ninja still dirty after 100 tries").
+- **Limite de 260 caracteres do Windows:** bibliotecas nativas com código C++ próprio (ex.: `react-native-safe-area-context`) quebram o build com `ninja: error: mkdir(...): No such file or directory`, porque o caminho dos arquivos intermediários passa de 300 caracteres. Antes de adicionar uma biblioteca nativa, prefira as do Expo escritas só em Kotlin. Se uma com C++ for inevitável, é preciso ligar `LongPathsEnabled` no Windows e usar um CMake mais novo do SDK (decisão a registrar).
 
 - **TypeScript 6.0** (não a 7): o `typescript-eslint` ainda não suporta o TypeScript 7. Reavaliar quando houver suporte.
 - **ESLint 10**, Prettier 3, Turborepo 2, Vitest 5.

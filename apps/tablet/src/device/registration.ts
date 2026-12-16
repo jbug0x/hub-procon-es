@@ -22,7 +22,8 @@ export interface RegistrationInput {
 export type RegistrationField = keyof RegistrationInput | "form";
 
 export type RegistrationResult =
-  { ok: true; deviceName: string } | { ok: false; field: RegistrationField; message: string };
+  | { ok: true; apiUrl: string; deviceName: string }
+  | { ok: false; field: RegistrationField; message: string };
 
 const fail = (field: RegistrationField, message: string): RegistrationResult => ({
   ok: false,
@@ -76,7 +77,7 @@ export async function registerTablet(
   });
   await deps.secrets.set("hub.pinHash", pinHash);
   await deps.secrets.set("hub.deviceToken", res.data.token);
-  return { ok: true, deviceName: res.data.name };
+  return { ok: true, apiUrl, deviceName: res.data.name };
 }
 
 export interface Registration {

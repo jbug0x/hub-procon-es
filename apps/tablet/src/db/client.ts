@@ -19,12 +19,22 @@ export type LocalDb = BaseSQLiteDatabase<"sync" | "async", unknown, typeof schem
 export interface Store {
   readonly db: LocalDb;
   write<T>(work: (db: LocalDb) => Promise<T>): Promise<T>;
+  /**
+   * Leitura na mesma fila das gravações. No expo-sqlite a leitura usa a mesma conexão e
+   * veria uma gravação pela metade (ex.: hub vazio no meio de um `reset`).
+   */
+  read<T>(work: (db: LocalDb) => Promise<T>): Promise<T>;
 }
 
 export function createStore(db: LocalDb): Store {
   let tail: Promise<unknown> = Promise.resolve();
   return {
     db,
+    read(work) {
+      const run = tail.then(() => work(db));
+      tail = run.catch(() => undefined);
+      return run;
+    },
     write(work) {
       const run = tail.then(async () => {
         await db.run(sql`begin immediate`);

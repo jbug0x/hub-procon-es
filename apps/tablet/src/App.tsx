@@ -1,39 +1,42 @@
 import { colors, textStyles } from "@hub/ui";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 
 import type { Store } from "./db/client";
-import { gameCount } from "./db/content";
-import { contentVersion } from "./db/meta";
 import { openLocalStore } from "./db/open";
 import { pinCrypto, secureStore } from "./device/native";
+import { hideSystemBars } from "./device/system-bars";
 import { currentRegistration, type RegistrationInput, registerTablet } from "./device/registration";
 import { HomeScreen } from "./screens/HomeScreen";
 import { RegisterScreen } from "./screens/RegisterScreen";
+import { useSync } from "./sync/useSync";
 
 type State =
   | { screen: "loading" }
   | { screen: "error"; message: string }
   | { screen: "register"; store: Store }
-  | { screen: "home"; store: Store; deviceName: string; status: string };
-
-async function homeState(store: Store, deviceName: string): Promise<State> {
-  const [version, games] = await Promise.all([contentVersion(store.db), gameCount(store.db)]);
-  return { screen: "home", store, deviceName, status: `Conteúdo v${version} · ${games} jogo(s)` };
-}
+  | { screen: "home"; store: Store; apiUrl: string; deviceName: string };
 
 export function App() {
   const [state, setState] = useState<State>({ screen: "loading" });
+
+  // Sincronização vive aqui (o App nunca desmonta), não em uma tela.
+  const registered = state.screen === "home" ? state : null;
+  const sync = useSync(registered?.store ?? null, registered?.apiUrl ?? null);
+
+  useEffect(() => {
+    hideSystemBars();
+    const sub = AppState.addEventListener("change", (s) => s === "active" && hideSystemBars());
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     (async () => {
       const store = await openLocalStore();
       const registration = await currentRegistration({ store, secrets: secureStore });
       setState(
-        registration
-          ? await homeState(store, registration.deviceName)
-          : { screen: "register", store },
+        registration ? { screen: "home", store, ...registration } : { screen: "register", store },
       );
     })().catch((err: unknown) => setState({ screen: "error", message: String(err) }));
   }, []);
@@ -46,7 +49,14 @@ export function App() {
         secrets: secureStore,
         ...pinCrypto,
       });
-      if (result.ok) setState(await homeState(state.store, result.deviceName));
+      if (result.ok) {
+        setState({
+          screen: "home",
+          store: state.store,
+          apiUrl: result.apiUrl,
+          deviceName: result.deviceName,
+        });
+      }
       return result;
     },
     [state],
@@ -67,7 +77,7 @@ export function App() {
       )}
       {state.screen === "register" && <RegisterScreen onSubmit={register} />}
       {state.screen === "home" && (
-        <HomeScreen deviceName={state.deviceName} status={state.status} />
+        <HomeScreen store={state.store} deviceName={state.deviceName} sync={sync} />
       )}
     </View>
   );

@@ -92,7 +92,34 @@ export function createApiClient({
       : { ok: false, kind: "invalid", status: res.status };
   }
 
+  /** Download de arquivo (imagens). Mesmo tratamento de erro, mas devolve os bytes. */
+  async function getBytes(path: string): Promise<ApiResult<Uint8Array>> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs * 4);
+    try {
+      const headers: Record<string, string> = {};
+      if (token) headers.authorization = `Bearer ${token}`;
+      const res = await doFetch(`${baseUrl}${path}`, {
+        method: "GET",
+        headers,
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const parsed = apiErrorSchema.safeParse(await res.json().catch(() => undefined));
+        return parsed.success
+          ? { ok: false, kind: "http", status: res.status, ...parsed.data }
+          : { ok: false, kind: "http", status: res.status, error: "desconhecido", message: "" };
+      }
+      return { ok: true, status: res.status, data: new Uint8Array(await res.arrayBuffer()) };
+    } catch {
+      return { ok: false, kind: "offline" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   return {
+    getBytes,
     get: <S extends z.ZodType>(path: string, schema: S) => request("GET", path, schema),
     post: <S extends z.ZodType>(path: string, schema: S, body: unknown) =>
       request("POST", path, schema, body),

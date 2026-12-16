@@ -28,6 +28,7 @@ describe("registro do tablet", () => {
 
     expect(await registerTablet(input, deps)).toEqual({
       ok: true,
+      apiUrl: "http://10.0.0.10:3000",
       deviceName: "Tablet 07 - Feira",
     });
     expect(f.calls[0]?.url).toBe("http://10.0.0.10:3000/devices/register");

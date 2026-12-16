@@ -16,4 +16,11 @@ export const MIGRATIONS: readonly { tag: string; statements: readonly string[] }
       "CREATE TABLE `sync_log` (\n\t`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,\n\t`at` text NOT NULL,\n\t`level` text NOT NULL,\n\t`message` text NOT NULL\n);",
     ],
   },
+  {
+    tag: "0001_imagens_tentativas",
+    statements: [
+      "ALTER TABLE `assets` ADD `attempts` integer DEFAULT 0 NOT NULL;",
+      "ALTER TABLE `assets` ADD `last_attempt_at` text;",
+    ],
+  },
 ];

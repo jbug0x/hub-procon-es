@@ -66,7 +66,9 @@ describe("applyContent", () => {
       { id: Q1, data: { p: "1" } },
       { id: Q2, data: { p: "2" } },
     ]);
-    expect(await missingAssets(store.db)).toEqual([{ sha256: SHA("a"), mime: "image/png" }]);
+    expect(await missingAssets(store.db)).toEqual([
+      { sha256: SHA("a"), mime: "image/png", size: 10, attempts: 0, lastAttemptAt: null },
+    ]);
   });
 
   it("atualiza o que mudou, apaga conteúdo arquivado e some com jogo oculto", async () => {
