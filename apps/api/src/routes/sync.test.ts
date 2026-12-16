@@ -157,7 +157,7 @@ describe("GET /sync/content", () => {
   it("envia só o que mudou depois da versão pedida", async () => {
     const before = await currentContentVersion(db);
     const game = await insertGame(db, { title: "Quiz novo" });
-    const hidden = await insertGame(db, { status: "hidden" });
+    const hidden = await insertGame(db, { status: "hidden", audience: "idosos" });
     const item = await insertContent(db, game.id);
     const old = await insertContent(db, game.id, { archivedAt: new Date() });
 
@@ -165,6 +165,9 @@ describe("GET /sync/content", () => {
     expect(delta.version).toBe(await currentContentVersion(db));
     expect(delta.games.map((g) => g.id).sort()).toEqual([game.id, hidden.id].sort());
     expect(delta.games.find((g) => g.id === hidden.id)?.status).toBe("hidden");
+    // Público vai junto; sem escolher, é "todos".
+    expect(delta.games.find((g) => g.id === hidden.id)?.audience).toBe("idosos");
+    expect(delta.games.find((g) => g.id === game.id)?.audience).toBe("todos");
     expect(delta.content.map((c) => [c.id, c.archived])).toEqual(
       expect.arrayContaining([
         [item.id, false],

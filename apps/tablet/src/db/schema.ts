@@ -26,6 +26,8 @@ export const games = sqliteTable("games", {
   description: text("description").notNull(),
   coverSha256: text("cover_sha256"),
   status: text("status").notNull(),
+  /** Público (etiqueta no cartão). `todos` quando a API não manda. */
+  audience: text("audience").notNull().default("todos"),
   sortOrder: integer("sort_order").notNull(),
   /** JSON; validado pelo schema do tipo do jogo na hora de abrir. */
   config: text("config", { mode: "json" }).$type<unknown>(),

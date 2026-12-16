@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GAME_STATUSES, PLAY_EVENT_KINDS, USER_ROLES } from "../constants";
+import { GAME_AUDIENCES, GAME_STATUSES, PLAY_EVENT_KINDS, USER_ROLES } from "../constants";
 
 /** UUID gerado no tablet ou no servidor. */
 export const idSchema = z.uuid();
@@ -13,6 +13,7 @@ export const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/, "SHA-256 inválid
 
 export const userRoleSchema = z.enum(USER_ROLES);
 export const gameStatusSchema = z.enum(GAME_STATUSES);
+export const gameAudienceSchema = z.enum(GAME_AUDIENCES);
 export const playEventKindSchema = z.enum(PLAY_EVENT_KINDS);
 
 /** Resposta de erro padrão da API. */

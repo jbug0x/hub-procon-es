@@ -41,7 +41,7 @@ _Nada no momento._
 - [x] SQLite local: conteúdo, fila de pontuações e eventos, ranking local, log (sincronização e detecção da rede ficam na etapa 6)
 - [x] Sincronização e detecção da rede do Procon (rodada a cada 60 s e ao voltar ao app; revisada pelo agente revisor-sync)
 - [x] Tela de registro do tablet (endereço da API, código e PIN do quiosque) e comando `registration-code` na API
-- [ ] Hub com grade de jogos e estados (ativo/bloqueado)
+- [x] Hub com grade de jogos e estados (ativo/bloqueado), público do jogo (campo novo na API) e comando `sample-games`
 - [ ] Ranking com abas "Este tablet" e "Geral"
 - [ ] Modo quiosque (fixação de tela, volta ao hub por inatividade, saída com PIN)
 
@@ -112,3 +112,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 2, etapa 4: banco local do tablet (expo-sqlite + Drizzle, migrations embutidas, gravações em fila com transação manual), 15 testes em Node com `node:sqlite`                                                                                                                                                                             |
 | 2026-12-15 | Fase 2, etapa 5: registro do tablet (cliente da API com tempo limite, PIN com hash no armazenamento seguro, tela de registro), comando `registration-code` na API; 38 testes no tablet                                                                                                                                                        |
 | 2026-12-16 | Fase 2, etapa 6: sincronização do tablet (fila, conteúdo, imagens com conferência de hash e espera crescente, agendador único sem rodadas simultâneas, status no hub), revisada pelo revisor-sync; barra de tarefas escondida (expo-navigation-bar); permissões de biometria bloqueadas; testado no tablet com e sem API; 54 testes no tablet |
+| 2026-12-16 | Fase 2, etapa 7: hub no padrão do mockup (cabeçalho, selo de sincronização, grade com capas, público e bloqueado), campo `audience` no jogo (API e tablet), comando `sample-games`; tela provisória ao abrir um jogo; 63 testes no tablet                                                                                                     |

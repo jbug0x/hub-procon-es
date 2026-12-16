@@ -38,23 +38,27 @@ Neutros levemente azulados (matiz do azul Procon). Branco puro: `#ffffff`.
 
 No código os papéis ficam em `colors` de `@hub/ui`, com nomes em inglês (`primaria` → `primary`, `acento` → `accent`, `texto-suave` → `textMuted` e assim por diante; o nome do documento está no comentário de cada token). No painel, `cssVariables()` gera `--azul-700`, `--cor-primary` etc. A paleta do código é conferida contra a tabela de escalas abaixo por um teste: mudou aqui, mude lá.
 
-| Token            | Valor                              | Uso                                                             |
-| ---------------- | ---------------------------------- | --------------------------------------------------------------- |
-| `primaria`       | azul-700                           | Cabeçalho, faixa, botão principal, pódio                        |
-| `primaria-hover` | azul-800                           | Pressionado / faixa do hub                                      |
-| `primaria-suave` | azul-50                            | Fundos de ícone, realces leves                                  |
-| `acento`         | dourado-400                        | Ranking, recordes, botão de destaque. Texto sobre ele: azul-900 |
-| `apoio`          | petroleo-500                       | Rodapé (600), botões secundários de informação                  |
-| `detalhe`        | rosa-500                           | **Só decorativo**: sublinhado de títulos de seção, como no site |
-| `sucesso`        | sucesso-600                        | Resposta certa, sincronizado                                    |
-| `erro`           | erro-600                           | Resposta errada, apelido recusado                               |
-| `texto`          | neutro-800                         | Corpo                                                           |
-| `texto-titulo`   | neutro-700                         | Títulos de seção                                                |
-| `texto-suave`    | neutro-600                         | Descrições                                                      |
-| `fundo`          | neutro-50                          | Fundo das telas                                                 |
-| `card`           | branco                             | Cards                                                           |
-| `borda`          | neutro-200                         | Divisórias                                                      |
-| Medalhas         | dourado-300, neutro-200, `#d9a77c` | Ouro, prata, bronze no ranking                                  |
+| Token             | Valor                              | Uso                                                                          |
+| ----------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `primaria`        | azul-700                           | Cabeçalho, faixa, botão principal, pódio                                     |
+| `primaria-hover`  | azul-800                           | Pressionado / faixa do hub                                                   |
+| `primaria-suave`  | azul-50                            | Fundos de ícone, realces leves                                               |
+| `acento`          | dourado-400                        | Ranking, recordes, botão de destaque. Texto sobre ele: azul-900              |
+| `apoio`           | petroleo-500                       | Rodapé (600), botões secundários de informação                               |
+| `detalhe`         | rosa-500                           | **Só decorativo**: sublinhado de títulos de seção, como no site              |
+| `sucesso`         | sucesso-600                        | Resposta certa, sincronizado                                                 |
+| `erro`            | erro-600                           | Resposta errada, apelido recusado                                            |
+| `texto`           | neutro-800                         | Corpo                                                                        |
+| `texto-titulo`    | neutro-700                         | Títulos de seção                                                             |
+| `texto-suave`     | neutro-600                         | Descrições                                                                   |
+| `fundo`           | neutro-50                          | Fundo das telas                                                              |
+| `card`            | branco                             | Cards                                                                        |
+| `borda`           | neutro-200                         | Divisórias                                                                   |
+| Medalhas          | dourado-300, neutro-200, `#d9a77c` | Ouro, prata, bronze no ranking                                               |
+| `bloqueado-fundo` | neutro-100                         | Cartão de jogo bloqueado (com borda tracejada `bloqueado-borda`, neutro-300) |
+| `bloqueado-selo`  | neutro-700                         | Selo "Bloqueado" sobre o cartão; texto branco                                |
+
+**Etiqueta de público** (cartão do jogo no hub): fundo 50 e texto 700 da escala. Todos e Adultos em azul, Crianças em dourado, Idosos em petróleo. No código: `audienceColors` de `@hub/ui`; os públicos ficam em `GAME_AUDIENCES` de `@hub/shared`.
 
 ## Contrastes verificados (WCAG)
 

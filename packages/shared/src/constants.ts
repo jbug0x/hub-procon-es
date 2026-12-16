@@ -15,6 +15,21 @@ export const GAME_STATUSES_VISIBLE_ON_TABLET = [
   "blocked",
 ] as const satisfies readonly GameStatus[];
 
+/**
+ * Público de um jogo: etiqueta no cartão do hub. Valores fixos para cada um ter sua cor
+ * (ver docs/design/identidade-visual.md). `todos` é o padrão.
+ */
+export const GAME_AUDIENCES = ["todos", "criancas", "idosos", "adultos"] as const;
+export type GameAudience = (typeof GAME_AUDIENCES)[number];
+
+/** Texto da etiqueta de público (o hub mostra em caixa alta). */
+export const GAME_AUDIENCE_LABELS = {
+  todos: "Todos",
+  criancas: "Crianças",
+  idosos: "Idosos",
+  adultos: "Adultos",
+} as const satisfies Record<GameAudience, string>;
+
 /** Tipos de evento de uso enviados pelo tablet. */
 export const PLAY_EVENT_KINDS = ["started", "finished"] as const;
 export type PlayEventKind = (typeof PLAY_EVENT_KINDS)[number];

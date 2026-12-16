@@ -8,7 +8,9 @@ import { openLocalStore } from "./db/open";
 import { pinCrypto, secureStore } from "./device/native";
 import { hideSystemBars } from "./device/system-bars";
 import { currentRegistration, type RegistrationInput, registerTablet } from "./device/registration";
-import { HomeScreen } from "./screens/HomeScreen";
+import type { LocalGame } from "./db/content";
+import { GameSoonScreen } from "./screens/GameSoonScreen";
+import { HubScreen } from "./screens/HubScreen";
 import { RegisterScreen } from "./screens/RegisterScreen";
 import { useSync } from "./sync/useSync";
 
@@ -16,7 +18,13 @@ type State =
   | { screen: "loading" }
   | { screen: "error"; message: string }
   | { screen: "register"; store: Store }
-  | { screen: "home"; store: Store; apiUrl: string; deviceName: string };
+  | {
+      screen: "home";
+      store: Store;
+      apiUrl: string;
+      deviceName: string;
+      game?: LocalGame | undefined;
+    };
 
 export function App() {
   const [state, setState] = useState<State>({ screen: "loading" });
@@ -76,9 +84,19 @@ export function App() {
         </View>
       )}
       {state.screen === "register" && <RegisterScreen onSubmit={register} />}
-      {state.screen === "home" && (
-        <HomeScreen store={state.store} deviceName={state.deviceName} sync={sync} />
-      )}
+      {state.screen === "home" &&
+        (state.game ? (
+          <GameSoonScreen
+            game={state.game}
+            onBack={() => setState({ ...state, game: undefined })}
+          />
+        ) : (
+          <HubScreen
+            store={state.store}
+            sync={sync}
+            onOpenGame={(game) => setState({ ...state, game })}
+          />
+        ))}
     </View>
   );
 }

@@ -3,7 +3,7 @@
 // - Nada de ON DELETE CASCADE: jogos, conteúdo e pontuações são arquivados/ocultados.
 // - Datas em timestamptz (UTC). Toda mudança gera NOVA migration (`pnpm db:generate`).
 
-import { GAME_STATUSES, PLAY_EVENT_KINDS, USER_ROLES } from "@hub/shared";
+import { GAME_AUDIENCES, GAME_STATUSES, PLAY_EVENT_KINDS, USER_ROLES } from "@hub/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -27,6 +27,7 @@ const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull(
 
 export const userRole = pgEnum("user_role", USER_ROLES);
 export const gameStatus = pgEnum("game_status", GAME_STATUSES);
+export const gameAudience = pgEnum("game_audience", GAME_AUDIENCES);
 export const playEventKind = pgEnum("play_event_kind", PLAY_EVENT_KINDS);
 
 // ───────────────────────────── Painel ─────────────────────────────
@@ -175,6 +176,8 @@ export const games = pgTable(
     description: text().notNull().default(""),
     coverAssetId: uuid("cover_asset_id").references(() => assets.id),
     status: gameStatus().notNull().default("active"),
+    /** Público: etiqueta no cartão do hub. */
+    audience: gameAudience().notNull().default("todos"),
     sortOrder: integer("sort_order").notNull().default(0),
     config: jsonb().notNull().default({}),
     version: bigint({ mode: "number" }).notNull(),

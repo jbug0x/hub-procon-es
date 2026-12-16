@@ -1,9 +1,11 @@
 import {
+  GAME_AUDIENCES,
   GAME_STATUSES_VISIBLE_ON_TABLET,
+  type GameAudience,
   type GameStatus,
   type SyncContentResponse,
 } from "@hub/shared";
-import { asc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
+import { asc, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 
 import type { LocalDb, Store } from "./client";
 import { setMeta } from "./meta";
@@ -32,6 +34,7 @@ export async function applyContent(store: Store, response: SyncContentResponse):
         description: g.description,
         coverSha256: g.coverSha256,
         status: g.status,
+        audience: g.audience ?? "todos",
         sortOrder: g.sortOrder,
         config: g.config,
         version: g.version,
@@ -77,8 +80,12 @@ export interface LocalGame {
   description: string;
   coverSha256: string | null;
   status: GameStatus;
+  audience: GameAudience;
   config: unknown;
 }
+
+const asAudience = (value: string): GameAudience =>
+  (GAME_AUDIENCES as readonly string[]).includes(value) ? (value as GameAudience) : "todos";
 
 /** Jogos do hub (ativos e bloqueados), na ordem definida no painel. */
 export async function visibleGames(db: LocalDb): Promise<LocalGame[]> {
@@ -91,12 +98,17 @@ export async function visibleGames(db: LocalDb): Promise<LocalGame[]> {
       description: games.description,
       coverSha256: games.coverSha256,
       status: games.status,
+      audience: games.audience,
       config: games.config,
     })
     .from(games)
     .where(inArray(games.status, [...GAME_STATUSES_VISIBLE_ON_TABLET]))
     .orderBy(asc(games.sortOrder), asc(games.title));
-  return rows.map((r) => ({ ...r, status: r.status as GameStatus }));
+  return rows.map((r) => ({
+    ...r,
+    status: r.status as GameStatus,
+    audience: asAudience(r.audience),
+  }));
 }
 
 /** Conteúdo de um jogo, na ordem do painel. */
@@ -132,6 +144,15 @@ export async function missingAssets(db: LocalDb): Promise<MissingAsset[]> {
     .from(assets)
     .where(isNull(assets.downloadedAt))
     .orderBy(asc(assets.attempts), asc(assets.sha256));
+}
+
+/** Hashes das imagens que já estão no tablet (as capas só aparecem depois de baixadas). */
+export async function downloadedAssets(db: LocalDb): Promise<Set<string>> {
+  const rows = await db
+    .select({ sha256: assets.sha256 })
+    .from(assets)
+    .where(isNotNull(assets.downloadedAt));
+  return new Set(rows.map((r) => r.sha256));
 }
 
 /** Download falhou: conta a tentativa (a imagem espera mais antes da próxima). */

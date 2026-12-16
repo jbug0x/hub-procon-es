@@ -25,6 +25,8 @@ apps/tablet/ios/
 
 # Dados locais
 infra/data/
+# Imagens da API em desenvolvimento (ASSETS_DIR padrão)
+apps/api/data/
 uploads/
 *.log
 

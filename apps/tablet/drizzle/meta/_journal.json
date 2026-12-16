@@ -15,6 +15,13 @@
       "when": 1797441076764,
       "tag": "0001_imagens_tentativas",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797444368480,
+      "tag": "0002_publico_do_jogo",
+      "breakpoints": true
     }
   ]
 }

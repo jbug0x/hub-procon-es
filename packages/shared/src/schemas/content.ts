@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-import { dateTimeSchema, gameStatusSchema, idSchema, sha256Schema } from "./common";
+import {
+  dateTimeSchema,
+  gameAudienceSchema,
+  gameStatusSchema,
+  idSchema,
+  sha256Schema,
+} from "./common";
 
 /** `GET /sync/content?since=<versão>`: 0 pede tudo. */
 export const syncContentQuerySchema = z.object({
@@ -17,6 +23,8 @@ export const syncGameSchema = z.object({
   description: z.string(),
   coverSha256: sha256Schema.nullable(),
   status: gameStatusSchema,
+  /** Opcional para aceitar API antiga; o tablet usa `todos` quando falta. */
+  audience: gameAudienceSchema.optional(),
   sortOrder: z.int(),
   config: z.unknown(),
   version: z.int().min(0),

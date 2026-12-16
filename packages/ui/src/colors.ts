@@ -48,6 +48,23 @@ export const colors = {
   medalGold: palette.gold[300],
   medalSilver: palette.neutral[200],
   medalBronze: "#d9a77c",
+  /** (bloqueado-fundo) Cartão de jogo bloqueado. */
+  blockedBackground: palette.neutral[100],
+  /** (bloqueado-borda) Borda tracejada do cartão bloqueado. */
+  blockedBorder: palette.neutral[300],
+  /** (bloqueado-selo) Selo "Bloqueado"; texto branco. */
+  blockedBadge: palette.neutral[700],
+} as const;
+
+/**
+ * Etiqueta de público no cartão do jogo: fundo claro (50) e texto escuro (700) da escala.
+ * Chaves iguais a `GAME_AUDIENCES` de `@hub/shared`.
+ */
+export const audienceColors = {
+  todos: { background: palette.blue[50], text: palette.blue[700] },
+  criancas: { background: palette.gold[50], text: palette.gold[700] },
+  idosos: { background: palette.teal[50], text: palette.teal[700] },
+  adultos: { background: palette.blue[50], text: palette.blue[700] },
 } as const;
 
 export type ColorToken = keyof typeof colors;

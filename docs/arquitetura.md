@@ -30,6 +30,8 @@ da última sincronização e guarda as pontuações numa fila local.
 
 - **Hub:** tela inicial com a grade de jogos ativos e bloqueados.
 - **Jogos:** cada jogo usa um módulo de `packages/games/*`, com o conteúdo vindo do banco.
+- **Hub (`apps/tablet/src/screens/HubScreen.tsx`):** cabeçalho no padrão do site, faixa com o selo de sincronização, grade de 4 colunas lida só do banco local. Cada cartão tem capa (só depois de baixada; antes, a inicial do título), etiqueta de público (`todos`, `criancas`, `idosos`, `adultos`, campo `audience` do jogo), título e descrição. Jogo bloqueado aparece tracejado, com cadeado, e não abre.
+- **Campo novo em conteúdo:** a migration do tablet que cria a coluna também zera `contentVersion` no `meta`, para o tablet baixar tudo de novo; senão os jogos já baixados ficariam sem o valor novo.
 - **Armazenamento local (SQLite, `apps/tablet/src/db`):** expo-sqlite + Drizzle. Tabelas `meta` (versão do conteúdo, endereço da API), `games`, `game_content`, `assets` (manifesto; `downloaded_at` nulo = falta baixar), `scores` (fila e ranking "Este tablet": sem `synced_at` = na fila; continuam guardadas depois de sincronizar; recusadas ficam fora do ranking), `play_events` (apagados quando a API confirma) e `sync_log` (últimas 500 linhas).
   - **Gravações só por `store.write`:** BEGIN/COMMIT feitos à mão e uma gravação por vez. O `db.transaction` do driver do Expo é síncrono e deixaria escapar gravações com `await`.
   - `applyContent` aplica a resposta de `/sync/content` numa transação só, com a versão do conteúdo junto; `reset` substitui tudo.

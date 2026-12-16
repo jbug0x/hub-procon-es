@@ -232,6 +232,7 @@ export async function contentSince(
           description: games.description,
           coverSha256: assets.sha256,
           status: games.status,
+          audience: games.audience,
           sortOrder: games.sortOrder,
           config: games.config,
           version: games.version,

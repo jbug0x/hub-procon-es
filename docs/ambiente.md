@@ -111,6 +111,16 @@ pnpm --filter @hub/api registration-code seu.usuario "Tablet 01 - Recepção"
 
 Para testar com o tablet ligado no USB e a API rodando neste computador, use `adb reverse tcp:3000 tcp:3000` e, na tela de registro do tablet, o endereço `http://localhost:3000`.
 
+### Jogos de exemplo (só desenvolvimento)
+
+Para ver o hub do tablet sem o painel, cadastre 5 jogos de exemplo (4 ativos e 1 bloqueado, com capas) em nome de um admin. Rodar de novo não duplica; `--atualizar` republica os que já existem com versão nova:
+
+```powershell
+pnpm --filter @hub/api sample-games seu.usuario
+```
+
+As imagens vão para `apps/api/data/assets` (fora do git). A API precisa ser reiniciada depois de mudar o código: ela não recarrega sozinha.
+
 ### Gerar o APK do tablet
 
 Num terminal **comum** (fora do Claude Code: o isolamento dele bloqueia a conexão local que o Gradle usa), na raiz do repositório:

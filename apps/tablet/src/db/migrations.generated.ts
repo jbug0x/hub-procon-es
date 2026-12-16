@@ -23,4 +23,11 @@ export const MIGRATIONS: readonly { tag: string; statements: readonly string[] }
       "ALTER TABLE `assets` ADD `last_attempt_at` text;",
     ],
   },
+  {
+    tag: "0002_publico_do_jogo",
+    statements: [
+      "ALTER TABLE `games` ADD `audience` text DEFAULT 'todos' NOT NULL;",
+      "-- Campo novo de conteúdo: zera a versão local para o tablet baixar tudo de novo na\n-- próxima sincronização (senão os jogos antigos ficariam sem o público).\nUPDATE `meta` SET `value` = '0' WHERE `key` = 'contentVersion';",
+    ],
+  },
 ];

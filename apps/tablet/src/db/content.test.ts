@@ -5,6 +5,7 @@ import { createTestStore } from "../test/local-db";
 import {
   applyContent,
   contentOf,
+  downloadedAssets,
   gameCount,
   markAssetDownloaded,
   missingAssets,
@@ -145,5 +146,32 @@ describe("applyContent", () => {
     await expect(applyContent(store, broken)).rejects.toThrow();
     expect(await gameCount(store.db)).toBe(0);
     expect(await contentVersion(store.db)).toBe(0);
+  });
+
+  it("guarda o público do jogo; API antiga sem o campo vira 'todos'", async () => {
+    const store = await createTestStore();
+    const { audience: _omit, ...old } = game(G2);
+    await applyContent(
+      store,
+      response({
+        games: [game(G1, { audience: "criancas", sortOrder: 1 }), { ...old, sortOrder: 2 }],
+      }),
+    );
+    expect((await visibleGames(store.db)).map((g) => g.audience)).toEqual(["criancas", "todos"]);
+  });
+
+  it("downloadedAssets lista só as imagens já baixadas", async () => {
+    const store = await createTestStore();
+    await applyContent(
+      store,
+      response({
+        assets: [
+          { sha256: SHA("a"), mime: "image/png", size: 1 },
+          { sha256: SHA("b"), mime: "image/png", size: 1 },
+        ],
+      }),
+    );
+    await markAssetDownloaded(store, SHA("b"), new Date());
+    expect([...(await downloadedAssets(store.db))]).toEqual([SHA("b")]);
   });
 });
