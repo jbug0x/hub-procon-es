@@ -65,7 +65,10 @@ describe("fila de pontuações", () => {
     );
     expect(res).toEqual({ accepted: 1, rejected: 1 });
     expect((await pendingScores(store.db)).map((s) => s.id)).toEqual([c]);
-    expect((await localRanking(store.db, GAME)).map((e) => e.nickname)).toEqual(["CAU", "ANA"]);
+    expect((await localRanking(store.db, GAME)).map((e) => [e.nickname, e.pending])).toEqual([
+      ["CAU", true],
+      ["ANA", false],
+    ]);
   });
 
   it("lote limitado a 200 e na ordem de quando aconteceu", async () => {
@@ -116,5 +119,7 @@ describe("ranking deste tablet", () => {
       expect.objectContaining({ position: 2, nickname: "TER", points: 30 }),
       expect.objectContaining({ position: 3, nickname: "PRI", points: 10 }),
     ]);
+    // Ainda na fila: a tela mostra "aguardando envio".
+    expect((await localRanking(store.db, GAME)).every((e) => e.pending)).toBe(true);
   });
 });

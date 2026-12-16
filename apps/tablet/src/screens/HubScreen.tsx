@@ -1,6 +1,6 @@
-import { colors, spacing, textStyles } from "@hub/ui";
+import { colors, radius, spacing, textStyles, touch } from "@hub/ui";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { GameCard } from "../components/GameCard";
 import { HubHeader } from "../components/HubHeader";
@@ -17,10 +17,11 @@ interface Props {
   store: Store;
   sync: SyncState;
   onOpenGame: (game: LocalGame) => void;
+  onOpenRanking: (games: LocalGame[]) => void;
 }
 
 /** Tela inicial: grade de jogos lida do banco local (nunca espera a rede). */
-export function HubScreen({ store, sync, onOpenGame }: Props) {
+export function HubScreen({ store, sync, onOpenGame, onOpenRanking }: Props) {
   const [data, setData] = useState<{ games: LocalGame[]; covers: Set<string> } | null>(null);
   const [width, setWidth] = useState(0);
 
@@ -35,11 +36,21 @@ export function HubScreen({ store, sync, onOpenGame }: Props) {
     };
   }, [store, sync.at]);
 
+  const active = data?.games.filter((g) => g.status === "active") ?? [];
   const cardWidth = width > 0 ? Math.floor((width - GAP * (COLUMNS - 1)) / COLUMNS) : 0;
 
   return (
     <View style={styles.screen}>
       <HubHeader title="Jogos do consumidor">
+        {active.length > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onOpenRanking(active)}
+            style={({ pressed }) => [styles.rankingButton, pressed && styles.rankingPressed]}
+          >
+            <Text style={[textStyles.button, styles.rankingText]}>🏆 Ranking</Text>
+          </Pressable>
+        )}
         <SyncPill sync={sync} />
       </HubHeader>
       <ScrollView contentContainerStyle={styles.body}>
@@ -94,4 +105,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   footerText: { color: colors.onSupport },
+  rankingButton: {
+    minHeight: touch.minTarget,
+    paddingHorizontal: spacing.xl,
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.accent,
+  },
+  rankingPressed: { opacity: 0.85 },
+  rankingText: { color: colors.onAccent },
 });

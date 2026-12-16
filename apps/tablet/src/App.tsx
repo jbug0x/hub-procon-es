@@ -10,6 +10,9 @@ import { hideSystemBars } from "./device/system-bars";
 import { currentRegistration, type RegistrationInput, registerTablet } from "./device/registration";
 import type { LocalGame } from "./db/content";
 import { GameSoonScreen } from "./screens/GameSoonScreen";
+import { RankingScreen } from "./screens/RankingScreen";
+import { fetchGlobalRanking } from "./ranking/global";
+import { createApiClient } from "./api/client";
 import { HubScreen } from "./screens/HubScreen";
 import { RegisterScreen } from "./screens/RegisterScreen";
 import { useSync } from "./sync/useSync";
@@ -24,6 +27,7 @@ type State =
       apiUrl: string;
       deviceName: string;
       game?: LocalGame | undefined;
+      ranking?: { games: LocalGame[]; gameId: string } | undefined;
     };
 
 export function App() {
@@ -48,6 +52,17 @@ export function App() {
       );
     })().catch((err: unknown) => setState({ screen: "error", message: String(err) }));
   }, []);
+
+  // Aba "Geral": consulta ao vivo com o token do tablet (lido do armazenamento seguro).
+  const apiUrl = registered?.apiUrl ?? null;
+  const loadGlobal = useCallback(
+    async (gameId: string) => {
+      const token = apiUrl ? await secureStore.get("hub.deviceToken") : null;
+      const api = apiUrl && token ? createApiClient({ baseUrl: apiUrl, token }) : null;
+      return fetchGlobalRanking(api, gameId);
+    },
+    [apiUrl],
+  );
 
   const register = useCallback(
     async (input: RegistrationInput) => {
@@ -85,7 +100,16 @@ export function App() {
       )}
       {state.screen === "register" && <RegisterScreen onSubmit={register} />}
       {state.screen === "home" &&
-        (state.game ? (
+        (state.ranking ? (
+          <RankingScreen
+            store={state.store}
+            sync={sync}
+            games={state.ranking.games}
+            gameId={state.ranking.gameId}
+            loadGlobal={loadGlobal}
+            onBack={() => setState({ ...state, ranking: undefined })}
+          />
+        ) : state.game ? (
           <GameSoonScreen
             game={state.game}
             onBack={() => setState({ ...state, game: undefined })}
@@ -95,6 +119,9 @@ export function App() {
             store={state.store}
             sync={sync}
             onOpenGame={(game) => setState({ ...state, game })}
+            onOpenRanking={(games) =>
+              games[0] && setState({ ...state, ranking: { games, gameId: games[0].id } })
+            }
           />
         ))}
     </View>
