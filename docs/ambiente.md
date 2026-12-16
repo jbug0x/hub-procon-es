@@ -100,6 +100,16 @@ pnpm --filter @hub/api create-admin seu.usuario
 
 Rode esse comando **à mão**, nunca num script ou pipeline que grave a saída: a senha provisória ficaria registrada.
 
+### Gerar um código de registro de tablet pelo terminal
+
+Enquanto o painel não existe (ou se ele estiver fora do ar), um admin gera o código assim (vale 24 h, uma vez, e fica na auditoria):
+
+```powershell
+pnpm --filter @hub/api registration-code seu.usuario "Tablet 01 - Recepção"
+```
+
+Para testar com o tablet ligado no USB e a API rodando neste computador, use `adb reverse tcp:3000 tcp:3000` e, na tela de registro do tablet, o endereço `http://localhost:3000`.
+
 ### Gerar o APK do tablet
 
 Num terminal **comum** (fora do Claude Code: o isolamento dele bloqueia a conexão local que o Gradle usa), na raiz do repositório:

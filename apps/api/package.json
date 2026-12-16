@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "create-admin": "tsx src/scripts/create-admin.ts"
+    "create-admin": "tsx src/scripts/create-admin.ts",
+    "registration-code": "tsx src/scripts/registration-code.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

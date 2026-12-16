@@ -141,8 +141,8 @@ Motivos de rejeição: `dados_invalidos`, `apelido_invalido`, `apelido_bloqueado
 ## Registro de tablets
 
 1. O admin gera um código de registro de uso único no painel.
-2. Na primeira abertura, o tablet pede o endereço da API e o código.
-3. A API cria o registro do tablet (com um UUID gerado **pelo servidor**) e devolve o token do aparelho (guardado no armazenamento seguro do tablet; no banco fica só o hash).
+2. Na primeira abertura, o tablet pede o endereço da API, o código e o PIN do quiosque (4 a 8 números, digitado duas vezes). Sem painel, o código sai do terminal (`registration-code`, ver `docs/ambiente.md`).
+3. A API cria o registro do tablet (com um UUID gerado **pelo servidor**) e devolve o token do aparelho. No tablet, o token e o hash do PIN (SHA-256 com sal, 2000 rodadas) vão para o `expo-secure-store`; endereço da API, ID e nome do tablet vão para a tabela `meta`. O token é gravado por último: é ele que marca o tablet como registrado.
 4. O admin pode desativar um tablet no painel; o token deixa de valer.
 
 ## Perfis do painel

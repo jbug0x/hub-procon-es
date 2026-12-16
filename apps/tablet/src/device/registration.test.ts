@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+
+import { getMeta } from "../db/meta";
+import { fakeFetch, memorySecrets, nodePinCrypto, offlineFetch } from "../test/fakes";
+import { createTestStore } from "../test/local-db";
+import { verifyPin } from "./pin";
+import { currentRegistration, registerTablet } from "./registration";
+
+const TOKEN = "t".repeat(43);
+const okResponse = {
+  deviceId: "5b0f1c6e-8f7a-4d1e-9c2b-3a4d5e6f7a8b",
+  name: "Tablet 07 - Feira",
+  token: TOKEN,
+};
+const input = { apiUrl: "10.0.0.10:3000", code: "abcd-2345", pin: "4821", pinConfirm: "4821" };
+
+async function setup(fetch: Parameters<typeof registerTablet>[1]["fetch"]) {
+  const store = await createTestStore();
+  const secrets = memorySecrets();
+  return { store, secrets, deps: { store, secrets, fetch, ...nodePinCrypto } };
+}
+
+describe("registro do tablet", () => {
+  it("troca o código pelo token; token e PIN no cofre, endereço e nome no banco", async () => {
+    const f = fakeFetch(201, okResponse);
+    const { store, secrets, deps } = await setup(f);
+    expect(await currentRegistration(deps)).toBeNull();
+
+    expect(await registerTablet(input, deps)).toEqual({
+      ok: true,
+      deviceName: "Tablet 07 - Feira",
+    });
+    expect(f.calls[0]?.url).toBe("http://10.0.0.10:3000/devices/register");
+    expect(JSON.parse(String(f.calls[0]?.init?.body))).toEqual({ code: "ABCD2345" });
+
+    expect(secrets.data.get("hub.deviceToken")).toBe(TOKEN);
+    expect(await verifyPin("4821", secrets.data.get("hub.pinHash") ?? "", nodePinCrypto)).toBe(
+      true,
+    );
+    expect(await getMeta(store.db, "apiUrl")).toBe("http://10.0.0.10:3000");
+    expect(await currentRegistration(deps)).toEqual({
+      apiUrl: "http://10.0.0.10:3000",
+      deviceName: "Tablet 07 - Feira",
+    });
+
+    // O token nunca vai para o SQLite.
+    const dump = JSON.stringify(store.sqlite.prepare("select * from meta").all());
+    expect(dump).not.toContain(TOKEN);
+  });
+
+  it.each([
+    [{ apiUrl: "ftp://x" }, "apiUrl"],
+    [{ code: "123" }, "code"],
+    [{ pin: "12", pinConfirm: "12" }, "pin"],
+    [{ pinConfirm: "9999" }, "pinConfirm"],
+  ])("valida antes de chamar a API: %o", async (change, field) => {
+    const f = fakeFetch(201, okResponse);
+    const { deps } = await setup(f);
+    expect(await registerTablet({ ...input, ...change }, deps)).toMatchObject({ ok: false, field });
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it("API fora do ar: avisa no campo do endereço e não grava nada", async () => {
+    const { secrets, deps } = await setup(offlineFetch);
+    expect(await registerTablet(input, deps)).toMatchObject({ ok: false, field: "apiUrl" });
+    expect(secrets.data.size).toBe(0);
+    expect(await currentRegistration(deps)).toBeNull();
+  });
+
+  it("código recusado pela API aparece no campo do código", async () => {
+    const { deps } = await setup(
+      fakeFetch(400, { error: "codigo_invalido", message: "Código inválido" }),
+    );
+    expect(await registerTablet(input, deps)).toMatchObject({ ok: false, field: "code" });
+  });
+
+  it("muitas tentativas: mensagem geral", async () => {
+    const { deps } = await setup(fakeFetch(429, { error: "muitas_requisicoes", message: "x" }));
+    expect(await registerTablet(input, deps)).toMatchObject({
+      ok: false,
+      field: "form",
+      message: expect.stringContaining("Espere"),
+    });
+  });
+});

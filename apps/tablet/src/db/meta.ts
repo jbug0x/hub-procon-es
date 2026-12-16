@@ -4,7 +4,7 @@ import type { LocalDb } from "./client";
 import { meta } from "./schema";
 
 /** Chaves guardadas em `meta`. Nada de token aqui (vai no armazenamento seguro). */
-export type MetaKey = "contentVersion" | "apiUrl";
+export type MetaKey = "contentVersion" | "apiUrl" | "deviceId" | "deviceName";
 
 export async function getMeta(db: LocalDb, key: MetaKey): Promise<string | null> {
   const [row] = await db.select({ value: meta.value }).from(meta).where(eq(meta.key, key));

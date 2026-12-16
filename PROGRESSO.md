@@ -40,7 +40,7 @@ _Nada no momento._
 - [x] Projeto Expo (SDK 58, RN 0.88), build local de APK funcionando e instalado no tablet de teste (Positivo Vaio TL12, Android 15)
 - [x] SQLite local: conteúdo, fila de pontuações e eventos, ranking local, log (sincronização e detecção da rede ficam na etapa 6)
 - [ ] Sincronização e detecção da rede do Procon
-- [ ] Tela de registro do tablet (endereço da API + código)
+- [x] Tela de registro do tablet (endereço da API, código e PIN do quiosque) e comando `registration-code` na API
 - [ ] Hub com grade de jogos e estados (ativo/bloqueado)
 - [ ] Ranking com abas "Este tablet" e "Geral"
 - [ ] Modo quiosque (fixação de tela, volta ao hub por inatividade, saída com PIN)
@@ -110,3 +110,4 @@ _Nada no momento._
 | 2026-12-15 | Fase 2, etapa 2: `packages/ui` com os tokens da identidade visual (nomes em inglês no código, mapeados aos do documento)                                                                                                                                        |
 | 2026-12-15 | Fase 2, etapa 3: `apps/tablet` no Expo SDK 58 (horizontal, fontes embutidas, só permissão de rede, sem backup na nuvem), fontes estáticas por peso, primeiro APK local instalado no tablet. pnpm com `nodeLinker: hoisted` por causa do build nativo no Windows |
 | 2026-12-15 | Fase 2, etapa 4: banco local do tablet (expo-sqlite + Drizzle, migrations embutidas, gravações em fila com transação manual), 15 testes em Node com `node:sqlite`                                                                                               |
+| 2026-12-15 | Fase 2, etapa 5: registro do tablet (cliente da API com tempo limite, PIN com hash no armazenamento seguro, tela de registro), comando `registration-code` na API; 38 testes no tablet                                                                          |
