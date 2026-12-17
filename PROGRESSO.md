@@ -86,7 +86,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Pendências e dúvidas
 
-- **Revisar as 40 perguntas de exemplo** (`apps/api/src/scripts/sample-games/questions.ts`) com a equipe do Procon-ES antes de usar fora do desenvolvimento.
+- **Revisar as 120 perguntas de exemplo** (30 por quiz, em `apps/api/src/scripts/sample-games/questions.ts`) com a equipe do Procon-ES antes de usar fora do desenvolvimento. As 80 mais novas citam regras que mudam com o tempo (Decreto do SAC, Anatel, ANAC, CMED, súmulas do STJ): conferir se continuam valendo.
 
 - Versão do PostgreSQL no servidor da Prodest (local usa 18).
 - **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
@@ -141,3 +141,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Fase 4, etapa 2: login no painel, sessão por `/auth/me`, trocar senha, sair, menu por perfil; 8 testes no painel                                                                                                                                                                                                                                                                              |
 | 2026-12-17 | `pnpm dev` sobe o ambiente inteiro (Docker, Postgres, migrations, túnel do adb, API com recarga e painel)                                                                                                                                                                                                                                                                                     |
 | 2026-12-17 | Fase 4, etapa 3: rotas `/admin/games*` (listar, ficha, criar, alterar, perguntas: criar, editar, arquivar) validadas pelo schema do tipo de jogo, `withAuditedContent` (auditoria + versão numa transação), `/admin/assets/:sha256` para o painel; editor do quiz em `@hub/game-quiz/admin`; páginas Jogos e ficha do jogo; 14 testes novos na API, 11 no quiz                                |
+| 2026-12-17 | Mais 20 perguntas de exemplo por quiz (30 em cada, 120 no total), com a resposta certa distribuída por igual entre A–D; carregadas no banco local com `sample-games --atualizar`                                                                                                                                                                                                              |
