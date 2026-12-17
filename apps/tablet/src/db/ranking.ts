@@ -1,5 +1,5 @@
 import { RANKING_SIZE_DEFAULT, type RankingEntry } from "@hub/shared";
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNull } from "drizzle-orm";
 
 import type { LocalDb } from "./client";
 import { scores } from "./schema";
@@ -33,4 +33,18 @@ export async function localRanking(
     ...r,
     pending: syncedAt === null,
   }));
+}
+
+/**
+ * Em que posição do ranking "Este tablet" ficaria uma pontuação nova (fim de jogo).
+ * Empate fica atrás de quem fez antes, como no ranking.
+ */
+export async function localPositionFor(db: LocalDb, gameId: string, points: number) {
+  const [row] = await db
+    .select({ ahead: count() })
+    .from(scores)
+    .where(
+      and(eq(scores.gameId, gameId), isNull(scores.rejectedReason), gte(scores.points, points)),
+    );
+  return (row?.ahead ?? 0) + 1;
 }

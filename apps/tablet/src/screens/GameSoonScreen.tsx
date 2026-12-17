@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { HubHeader } from "../components/HubHeader";
 import type { LocalGame } from "../db/content";
 
-/** Provisória até os módulos de jogo (fase 3): o toque no cartão já leva para cá. */
+/** Jogo que este APK não sabe abrir (tipo novo, de uma versão mais nova do app). */
 export function GameSoonScreen({ game, onBack }: { game: LocalGame; onBack: () => void }) {
   return (
     <View style={styles.screen}>
@@ -13,7 +13,7 @@ export function GameSoonScreen({ game, onBack }: { game: LocalGame; onBack: () =
         <Text style={[textStyles.screenTitle, styles.title]}>{game.title}</Text>
         <Text style={[textStyles.body, styles.text]}>{game.description}</Text>
         <Text style={[textStyles.body, styles.text]}>
-          Este jogo ainda está em construção. Volte em breve!
+          Este jogo precisa de uma versão mais nova do aplicativo. Avise a equipe do Procon-ES.
         </Text>
         <Pressable
           accessibilityRole="button"

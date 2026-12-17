@@ -4,7 +4,7 @@ import { getMeta } from "../db/meta";
 import { fakeFetch, memorySecrets, nodePinCrypto, offlineFetch } from "../test/fakes";
 import { createTestStore } from "../test/local-db";
 import { verifyPin } from "./pin";
-import { currentRegistration, registerTablet } from "./registration";
+import { changeApiUrl, currentRegistration, registerTablet } from "./registration";
 
 const TOKEN = "t".repeat(43);
 const okResponse = {
@@ -81,6 +81,80 @@ describe("registro do tablet", () => {
       ok: false,
       field: "form",
       message: expect.stringContaining("Espere"),
+    });
+  });
+
+  describe("trocar endereço da API (modo manutenção)", () => {
+    const HEALTH = { status: "ok", time: "2026-12-17T12:00:00.000Z" };
+
+    /** API falsa: `/health` responde sem token; `/devices/me` com o status e corpo dados. */
+    function hubApi(status: number, me: unknown) {
+      const calls: { url: string; init: RequestInit | undefined }[] = [];
+      const fn = async (url: string, init?: RequestInit) => {
+        calls.push({ url, init });
+        const [code, body] = url.endsWith("/health") ? [200, HEALTH] : [status, me];
+        return new Response(JSON.stringify(body), {
+          status: code,
+          headers: { "content-type": "application/json" },
+        });
+      };
+      return Object.assign(fn, { calls });
+    }
+    const auth = (init: RequestInit | undefined) => new Headers(init?.headers).get("authorization");
+
+    async function registered() {
+      const s = await setup(fakeFetch(201, okResponse));
+      await registerTablet(input, s.deps);
+      return s;
+    }
+
+    it("mesmo registro no endereço novo: confere /health sem token, grava e mantém o token", async () => {
+      const { store, secrets, deps } = await registered();
+      const f = hubApi(200, { deviceId: okResponse.deviceId, name: "Tablet 07 - Sala 2" });
+      expect(await changeApiUrl("10.9.9.9:3000", { ...deps, fetch: f })).toEqual({
+        ok: true,
+        apiUrl: "http://10.9.9.9:3000",
+        deviceName: "Tablet 07 - Sala 2",
+      });
+      expect(f.calls.map((c) => c.url)).toEqual([
+        "http://10.9.9.9:3000/health",
+        "http://10.9.9.9:3000/devices/me",
+      ]);
+      expect(auth(f.calls[0]?.init)).toBeNull();
+      expect(auth(f.calls[1]?.init)).toBe(`Bearer ${TOKEN}`);
+      expect(await getMeta(store.db, "apiUrl")).toBe("http://10.9.9.9:3000");
+      expect(secrets.data.get("hub.deviceToken")).toBe(TOKEN);
+    });
+
+    it("endereço que não é a API do Hub nunca recebe o token", async () => {
+      const { store, deps } = await registered();
+      const f = fakeFetch(200, { qualquer: "coisa" });
+      const r = await changeApiUrl("10.9.9.9:8080", { ...deps, fetch: f });
+      expect(r.ok).toBe(false);
+      expect(f.calls).toHaveLength(1);
+      expect(auth(f.calls[0]?.init)).toBeNull();
+      expect(await getMeta(store.db, "apiUrl")).toBe("http://10.0.0.10:3000");
+    });
+
+    it.each([
+      ["servidor que não conhece o token", hubApi(401, { error: "token_invalido", message: "" })],
+      [
+        "outro registro (outro banco)",
+        hubApi(200, { deviceId: "11111111-1111-4111-8111-111111111111", name: "X" }),
+      ],
+      ["API fora do ar", offlineFetch],
+    ])("%s: não grava nada", async (_, f) => {
+      const { store, deps } = await registered();
+      const r = await changeApiUrl("10.9.9.9:3000", { ...deps, fetch: f });
+      expect(r.ok).toBe(false);
+      expect(await getMeta(store.db, "apiUrl")).toBe("http://10.0.0.10:3000");
+    });
+
+    it("endereço inválido nem chama a API", async () => {
+      const f = fakeFetch(200, {});
+      const { deps } = await registered();
+      expect((await changeApiUrl("ftp://x", { ...deps, fetch: f })).ok).toBe(false);
+      expect(f.calls).toHaveLength(0);
     });
   });
 });

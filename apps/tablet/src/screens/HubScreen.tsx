@@ -16,7 +16,8 @@ const GAP = spacing.xl;
 interface Props {
   store: Store;
   sync: SyncState;
-  onOpenGame: (game: LocalGame) => void;
+  /** Abre o jogo; `active` vai junto para o ranking depois da partida. */
+  onOpenGame: (game: LocalGame, active: LocalGame[]) => void;
   onOpenRanking: (games: LocalGame[]) => void;
   onBrandPress?: (() => void) | undefined;
 }
@@ -74,7 +75,7 @@ export function HubScreen({ store, sync, onOpenGame, onOpenRanking, onBrandPress
                 coverUri={
                   g.coverSha256 && data.covers.has(g.coverSha256) ? assetUri(g.coverSha256) : null
                 }
-                onPress={() => onOpenGame(g)}
+                onPress={() => onOpenGame(g, active)}
               />
             ))}
         </View>

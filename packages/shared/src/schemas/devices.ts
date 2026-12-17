@@ -31,5 +31,9 @@ export const registerDeviceResponseSchema = z.object({
 });
 export type RegisterDeviceResponse = z.infer<typeof registerDeviceResponseSchema>;
 
+/** `GET /devices/me`: o tablet confere se o token vale nesse servidor (e se é o mesmo registro). */
+export const deviceMeResponseSchema = z.object({ deviceId: idSchema, name: z.string() });
+export type DeviceMeResponse = z.infer<typeof deviceMeResponseSchema>;
+
 /** Nome do tablet dado pelo admin (ex.: "Tablet 03 - Recepção"). Nunca dado de pessoa. */
 export const deviceNameSchema = z.string().trim().min(1).max(60);

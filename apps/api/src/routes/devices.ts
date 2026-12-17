@@ -1,6 +1,9 @@
-import { registerDeviceRequestSchema, registerDeviceResponseSchema } from "@hub/shared";
+import {
+  deviceMeResponseSchema,
+  registerDeviceRequestSchema,
+  registerDeviceResponseSchema,
+} from "@hub/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { z } from "zod";
 
 import { currentDevice, requireDevice } from "../plugins/device-auth";
 import { RATE_LIMITS } from "../plugins/rate-limit";
@@ -30,7 +33,7 @@ export const deviceRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       config: { rateLimit: RATE_LIMITS.tablet },
       preHandler: requireDevice,
-      schema: { response: { 200: z.object({ deviceId: z.uuid(), name: z.string() }) } },
+      schema: { response: { 200: deviceMeResponseSchema } },
     },
     async (request) => {
       const device = currentDevice(request);

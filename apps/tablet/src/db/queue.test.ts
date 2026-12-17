@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createTestStore, testDeps } from "../test/local-db";
-import { localRanking } from "./ranking";
+import { localPositionFor, localRanking } from "./ranking";
 import {
   applyEventResult,
   applyScoreResult,
@@ -121,5 +121,16 @@ describe("ranking deste tablet", () => {
     ]);
     // Ainda na fila: a tela mostra "aguardando envio".
     expect((await localRanking(store.db, GAME)).every((e) => e.pending)).toBe(true);
+  });
+
+  it("posição prevista no fim de jogo: empate fica atrás de quem fez antes", async () => {
+    const store = await createTestStore();
+    const deps = testDeps();
+    for (const pts of [10, 7, 7, 3])
+      await recordScore(store, { gameId: GAME, nickname: "ZE", points: pts }, deps);
+    expect(await localPositionFor(store.db, GAME, 11)).toBe(1);
+    expect(await localPositionFor(store.db, GAME, 7)).toBe(4);
+    expect(await localPositionFor(store.db, GAME, 1)).toBe(5);
+    expect(await localPositionFor(store.db, "11111111-1111-4111-8111-111111111111", 1)).toBe(1);
   });
 });

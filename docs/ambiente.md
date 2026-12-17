@@ -113,7 +113,7 @@ Para testar com o tablet ligado no USB e a API rodando neste computador, use `ad
 
 ### Jogos de exemplo (só desenvolvimento)
 
-Para ver o hub do tablet sem o painel, cadastre 5 jogos de exemplo (4 ativos e 1 bloqueado, com capas) em nome de um admin. Rodar de novo não duplica; `--atualizar` republica os que já existem com versão nova:
+Para ver o hub do tablet sem o painel, cadastre 5 jogos de exemplo (4 quizzes ativos com 10 perguntas cada e 1 bloqueado, com capas) em nome de um admin. Rodar de novo não duplica; `--atualizar` republica os jogos e troca as perguntas (as antigas são arquivadas). As perguntas ficam em `apps/api/src/scripts/sample-games/questions.ts`:
 
 ```powershell
 pnpm --filter @hub/api sample-games seu.usuario
@@ -162,3 +162,11 @@ Uma vez por tablet, nas configurações do Android (os nomes podem mudar um pouc
 3. Abrir o Hub Procon-ES e registrar o tablet. Quando o Android perguntar se quer fixar o app, tocar em **Fixar**. Ele pergunta de novo sempre que o app volta a abrir sem estar fixado (por exemplo, depois de reiniciar o tablet).
 
 Para a equipe sair do app: tocar 5 vezes seguidas na marca "PROCON-ES" no alto do hub e digitar o PIN do quiosque definido no registro. O app entra em modo manutenção e fica livre para sair pelo botão Início do Android; volta a fixar pelo botão "Voltar ao modo quiosque" ou sozinho após 2 minutos sem toque no app.
+
+### Trocar o endereço da API
+
+No modo manutenção, o botão "Trocar endereço da API" abre uma janela com o endereço atual. O tablet primeiro confere, sem o token, se o endereço é a API do Hub (`GET /health`); depois testa com o token (`GET /devices/me`) e só salva se aquele servidor reconhece este tablet. O registro, as pontuações na fila e o ranking local continuam.
+
+- **Mesmo banco, IP ou porta diferentes** (servidor mudou de lugar): use essa opção.
+- **Servidor novo com banco novo** (por exemplo, sair do PC de desenvolvimento para a Prodest): o servidor não conhece o token. Registre de novo: sair pelo PIN, Configurações > Apps > Hub Procon-ES > Armazenamento > Limpar dados, abrir o app e preencher endereço, código novo e PIN. Isso apaga o ranking local e as pontuações não enviadas.
+- Melhor ainda: pedir à Prodest um nome na rede interna (ex.: `hub-api.<dominio-interno>`) em vez de IP. Aí uma mudança de IP é só no DNS e os tablets nem percebem.

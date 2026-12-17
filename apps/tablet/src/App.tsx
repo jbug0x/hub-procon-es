@@ -5,15 +5,25 @@ import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "
 
 import type { Store } from "./db/client";
 import { openLocalStore } from "./db/open";
-import { pinCrypto, secureStore } from "./device/native";
+import { newId, pinCrypto, secureStore } from "./device/native";
 import { hideSystemBars } from "./device/system-bars";
 import { kiosk } from "./device/kiosk";
 import { verifyPin } from "./device/pin";
 import { type PinCheck, PinPad } from "./components/PinPad";
 import { createIdleTimer, createPinGuard, createSecretTap, IDLE_MS } from "./kiosk/rules";
-import { currentRegistration, type RegistrationInput, registerTablet } from "./device/registration";
+import {
+  changeApiUrl,
+  currentRegistration,
+  type RegistrationInput,
+  registerTablet,
+} from "./device/registration";
+import { ApiUrlDialog } from "./components/ApiUrlDialog";
 import type { LocalGame } from "./db/content";
 import { GameSoonScreen } from "./screens/GameSoonScreen";
+import { EndScreen } from "./screens/EndScreen";
+import { PlayScreen } from "./screens/PlayScreen";
+import { gameTypeOf } from "./games/registry";
+import { recordEvent, recordScore } from "./db/queue";
 import { RankingScreen } from "./screens/RankingScreen";
 import { fetchGlobalRanking } from "./ranking/global";
 import { createApiClient } from "./api/client";
@@ -35,7 +45,10 @@ type State =
       store: Store;
       apiUrl: string;
       deviceName: string;
-      game?: LocalGame | undefined;
+      /** Partida aberta. `points` definido = fim de jogo; `round` recria a partida. */
+      play?:
+        | { game: LocalGame; games: LocalGame[]; round: number; points?: number | undefined }
+        | undefined;
       ranking?: { games: LocalGame[]; gameId: string } | undefined;
     };
 
@@ -84,6 +97,7 @@ export function App() {
   // --- Quiosque (ADR 0009) ---
   const isHome = state.screen === "home";
   const [maintenance, setMaintenance] = useState(false);
+  const [apiDialog, setApiDialog] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const guard = useRef(createPinGuard()).current;
   const secret = useRef(createSecretTap()).current;
@@ -112,7 +126,8 @@ export function App() {
     const timer = createIdleTimer(IDLE_MS, () => {
       setPinOpen(false);
       setMaintenance(false);
-      setState((s) => (s.screen === "home" ? { ...s, game: undefined, ranking: undefined } : s));
+      setApiDialog(false);
+      setState((s) => (s.screen === "home" ? { ...s, play: undefined, ranking: undefined } : s));
     });
     idle.current = timer;
     const sub = AppState.addEventListener("change", (s) => s === "active" && timer.poke());
@@ -162,6 +177,68 @@ export function App() {
     [state],
   );
 
+  type Home = Extract<State, { screen: "home" }>;
+  type Play = NonNullable<Home["play"]>;
+
+  // Partida: tela do módulo do jogo, depois o fim de jogo (apelido) e o ranking.
+  function renderPlay(home: Home, play: Play) {
+    const toHub = () => setState({ ...home, play: undefined });
+    const type = gameTypeOf(play.game.typeId);
+    if (!type) return <GameSoonScreen game={play.game} onBack={toHub} />;
+    const deps = { newId, now: () => new Date() };
+    if (play.points === undefined) {
+      return (
+        <PlayScreen
+          key={play.round}
+          store={home.store}
+          game={play.game}
+          type={type}
+          onStart={() =>
+            void recordEvent(home.store, { gameId: play.game.id, kind: "started" }, deps).catch(
+              () => undefined,
+            )
+          }
+          onFinish={(points) => {
+            // A partida conta nas estatísticas ao terminar, com ou sem apelido depois.
+            void recordEvent(home.store, { gameId: play.game.id, kind: "finished" }, deps).catch(
+              () => undefined,
+            );
+            setState({ ...home, play: { ...play, points } });
+          }}
+          onExit={toHub}
+        />
+      );
+    }
+    const points = play.points;
+    return (
+      <EndScreen
+        store={home.store}
+        gameId={play.game.id}
+        points={points}
+        onSave={async (nickname) => {
+          const result = await recordScore(
+            home.store,
+            { gameId: play.game.id, nickname, points },
+            deps,
+          );
+          if (result.ok) {
+            setState({
+              ...home,
+              play: undefined,
+              ranking: { games: play.games, gameId: play.game.id },
+            });
+            return { ok: true };
+          }
+          return result;
+        }}
+        onPlayAgain={() =>
+          setState({ ...home, play: { ...play, points: undefined, round: play.round + 1 } })
+        }
+        onExit={toHub}
+      />
+    );
+  }
+
   return (
     <View
       style={styles.root}
@@ -189,7 +266,19 @@ export function App() {
           </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => setMaintenance(false)}
+            onPress={() => setApiDialog(true)}
+            style={styles.maintenanceButton}
+          >
+            <Text style={[textStyles.button, styles.maintenanceButtonText]}>
+              Trocar endereço da API
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setApiDialog(false);
+              setMaintenance(false);
+            }}
             style={styles.maintenanceButton}
           >
             <Text style={[textStyles.button, styles.maintenanceButtonText]}>
@@ -208,22 +297,35 @@ export function App() {
             loadGlobal={loadGlobal}
             onBack={() => setState({ ...state, ranking: undefined })}
           />
-        ) : state.game ? (
-          <GameSoonScreen
-            game={state.game}
-            onBack={() => setState({ ...state, game: undefined })}
-          />
+        ) : state.play ? (
+          renderPlay(state, state.play)
         ) : (
           <HubScreen
             store={state.store}
             sync={sync}
-            onOpenGame={(game) => setState({ ...state, game })}
+            onOpenGame={(game, games) => setState({ ...state, play: { game, games, round: 0 } })}
             onBrandPress={() => !maintenance && secret.tap() && setPinOpen(true)}
             onOpenRanking={(games) =>
               games[0] && setState({ ...state, ranking: { games, gameId: games[0].id } })
             }
           />
         ))}
+      {state.screen === "home" && maintenance && apiDialog && (
+        <ApiUrlDialog
+          current={state.apiUrl}
+          onClose={() => setApiDialog(false)}
+          onSubmit={async (raw) => {
+            const result = await changeApiUrl(raw, { store: state.store, secrets: secureStore });
+            if (result.ok)
+              setState((s) =>
+                s.screen === "home"
+                  ? { ...s, apiUrl: result.apiUrl, deviceName: result.deviceName }
+                  : s,
+              );
+            return result;
+          }}
+        />
+      )}
       {state.screen === "home" && pinOpen && (
         <PinPad onSubmit={checkPin} onCancel={() => setPinOpen(false)} />
       )}

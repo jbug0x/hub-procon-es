@@ -78,6 +78,17 @@ Os tipos disponíveis são registrados num registro central (no tablet e no pain
 - Joga até errar a primeira pergunta.
 - Perguntas sorteadas sem repetição até esgotar o banco do jogo; depois, reembaralha.
 - Ao terminar, o jogador digita um apelido de até 5 letras (filtrado) e a pontuação entra no ranking.
+- Pontuação: 1 ponto por acerto, sem bônus por tempo e sem limite de tempo (decisão de 2026-12-16).
+- Depois de cada resposta: mostra a certa e a explicação da pergunta; a pessoa segue quando terminar de ler.
+- Formato da pergunta (`@hub/game-quiz/schema`): enunciado, sempre 4 alternativas (A, B, C e D; decisão de 2026-12-17), índice da certa e explicação obrigatória. Pergunta fora do formato é ignorada no tablet, sem derrubar o jogo.
+
+### Partida no tablet
+
+1. Tocar no cartão: o hub procura o tipo no registro (`apps/tablet/src/games/registry.ts`). Tipo desconhecido: tela "precisa de uma versão mais nova do aplicativo".
+2. `PlayScreen` lê o conteúdo do SQLite e entrega ao módulo; grava o evento `started` quando a partida começa.
+3. Fim da partida: grava o evento `finished` na hora (conta nas estatísticas com ou sem apelido) e abre o fim de jogo com a posição prevista no ranking "Este tablet".
+4. Apelido no teclado próprio (A–Z, até 5); "Salvar" passa pelo filtro e põe a pontuação na fila; depois abre o ranking do jogo. Sem apelido ("Sair sem salvar" ou 2 minutos sem toque) a pontuação não entra no ranking. Zero acertos não tem ranking: só "Jogar de novo" ou voltar.
+5. Sair no meio da partida não grava `finished` (fica como partida abandonada nas estatísticas).
 
 ## Ranking
 

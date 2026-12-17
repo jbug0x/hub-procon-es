@@ -46,11 +46,15 @@ _Nada no momento._
 - [x] Modo quiosque (fixação de tela, volta ao hub por inatividade, saída com 5 toques na marca + PIN, modo manutenção)
 - [x] Revisão final da fase 2 pelos agentes revisor-lgpd e revisor-sync; achados corrigidos ou registrados abaixo
 
-### Fase 3 — Primeiro jogo: quiz fliperama
+### Fase 3 — Primeiro jogo: quiz fliperama ✅ (concluída em 2026-12-17)
 
-- [ ] `packages/games/quiz`: schema, tela de jogar, editor do painel, manifesto
-- [ ] Modo fliperama (até errar) + apelido de 5 letras
-  - **Regra da revisão da fase 2:** gravar a pontuação na fila no fim da partida, antes de pedir o apelido (ou finalizar a rodada quando a inatividade de 2 min devolver ao hub). Senão, quem demora no teclado do apelido perde a pontuação e fica evento `started` sem `finished`.
+- [x] `packages/games/quiz`: schema, lógica da partida, tela de jogar, manifesto (editor do painel vai para a fase 4, com o painel)
+- [x] Modo fliperama (até errar) + apelido de 5 letras (fim de jogo, registro de tipos no tablet, 40 perguntas de exemplo no `sample-games`)
+  - **Pontuação decidida (2026-12-16):** só acertos, 1 ponto por resposta certa, sem bônus por tempo (bom também para idosos e crianças, sem pressa).
+  - **4 alternativas sempre (A, B, C e D), decidido em 2026-12-17.** A ordem não é sorteada: quem cadastra varia a posição da certa.
+- [x] Trocar endereço da API no modo manutenção (sem registrar de novo)
+- [x] Revisão LGPD da fase 3: nada bloqueante; aplicada a recomendação de conferir `GET /health` sem token antes de mandar o token ao endereço novo
+  - **Regra da revisão da fase 2, resolvida com o usuário em 2026-12-16:** o evento `finished` é gravado no fim da partida, antes do apelido; sem apelido (saiu ou 2 min sem toque) a partida conta nas estatísticas mas não entra no ranking. Cada toque no teclado reinicia os 2 minutos.
 
 ### Fase 4 — Painel web
 
@@ -75,15 +79,18 @@ _Nada no momento._
 
 ## Pendências e dúvidas
 
+- **Revisar as 40 perguntas de exemplo** (`apps/api/src/scripts/sample-games/questions.ts`) com a equipe do Procon-ES antes de usar fora do desenvolvimento.
+
 - Versão do PostgreSQL no servidor da Prodest (local usa 18).
 - **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
+- **Endereço fora da rede ao registrar ou trocar a API (revisão LGPD da fase 3):** hoje o token/código vai para qualquer host que responda como a API do Hub. Quando soubermos o endereço da Prodest, avisar ("parece fora da rede do Procon-ES, continuar?") para hosts que não sejam IP privado, localhost ou o domínio interno; com HTTPS, exigir https fora de IP privado. Se houver suspeita de vazamento, revogar o tablet no painel.
+- **Nome na rede interna para a API:** pedir à Prodest um nome (DNS interno) em vez de IP; troca de IP fica transparente para os tablets e prepara o HTTPS.
 - **HTTPS no servidor da Prodest:** sem TLS, a senha do painel trafega aberta na rede interna e o cookie não pode ser `Secure`. Ao ter certificado, ligar `COOKIE_SECURE=true`.
 - HTTP liberado no app para qualquer endereço (provisório, ADR 0009). Quando soubermos o endereço da API na Prodest, restringir só a ele (`network_security_config`); com HTTPS, remover.
 - Com `nodeLinker: hoisted`, um app consegue importar pacote que não declarou. Avaliar uma regra de lint para isso (achado da revisão LGPD).
 - Keystore definitivo do APK (hoje assinado com a chave de depuração). Guardar fora do git, com cópia segura.
 - Logo oficial do Procon-ES para o ícone do app e a abertura (hoje ícones padrão do Expo).
 - Preparar cada tablet: senha de bloqueio de tela e "pedir senha antes de liberar" a fixação (ADR 0009).
-- Pontuação do quiz: só acertos ou bônus por tempo de resposta?
 - **Moderação chegar ao ranking "Este tablet" (antes da fase 4, precisa de ADR):** entrada ocultada no painel some do "Geral", mas continua no pódio local do tablet que a gravou. Ideia do revisor-sync: a sincronização manda os IDs de pontuações deste tablet ocultadas e o tablet as tira do ranking local.
 - Bloqueio de tentativas do PIN do quiosque só vale enquanto o app está aberto (reiniciar zera). Baixo risco com a tela fixada; se quiser mais forte, guardar o bloqueio no SQLite.
 - Lista de bloqueio de palavrões: versão **provisória** em `packages/shared/src/nickname/blocklist.ts`, precisa de revisão do Procon-ES.
@@ -120,3 +127,6 @@ _Nada no momento._
 | 2026-12-16 | Fase 2, etapa 8: tela de ranking (pódio + lista, "Este tablet" do banco local com "aguardando envio", "Geral" ao vivo com mensagem fora da rede); 66 testes no tablet                                                                                                                                                                                                                         |
 | 2026-12-16 | Fase 2, etapa 9: modo quiosque (módulo nativo local em Kotlin para a fixação de tela, volta ao hub após 2 min, 5 toques na marca + PIN com limite de tentativas, modo manutenção); testado no tablet; 71 testes no tablet                                                                                                                                                                     |
 | 2026-12-16 | Fase 2 revisada (revisor-lgpd e revisor-sync): log local sem texto completo de erros; público e estado desconhecidos não travam APK antigo; ranking sem piscar e sem carregando eterno; mensagem própria para erro da API no "Geral" com espera de 4 s; pedido de fixação sem repetir na hora; `updatedAt` automático na API. Pendências da moderação local e da regra para jogos registradas |
+| 2026-12-16 | Fase 3: pacote `@hub/game-quiz` (schema com 4 alternativas A–D, sorteio sem repetir, 1 ponto por acerto, explicação após cada resposta), registro de tipos no tablet, fim de jogo com teclado de apelido e posição prevista, 40 perguntas de exemplo; 74 testes no tablet, 13 no quiz                                                                                                         |
+| 2026-12-17 | Tablet: "Trocar endereço da API" no modo manutenção (testa `GET /devices/me` com o token e confere o `deviceId` antes de salvar; mantém registro, fila e ranking). Schema `deviceMeResponseSchema` no shared                                                                                                                                                                                  |
+| 2026-12-17 | Fase 3 concluída: quiz com 4 alternativas (A–D) e 40 perguntas reescritas; troca de endereço confere `/health` sem token antes de mandar o token (revisão LGPD sem bloqueantes); testado no tablet                                                                                                                                                                                            |

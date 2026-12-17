@@ -1,4 +1,9 @@
-import { registerDeviceResponseSchema, registrationCodeSchema } from "@hub/shared";
+import {
+  deviceMeResponseSchema,
+  healthResponseSchema,
+  registerDeviceResponseSchema,
+  registrationCodeSchema,
+} from "@hub/shared";
 
 import { createApiClient, type Fetch, normalizeApiUrl } from "../api/client";
 import type { Store } from "../db/client";
@@ -94,4 +99,64 @@ export async function currentRegistration(deps: Pick<RegistrationDeps, "store" |
   ]);
   if (!token || !apiUrl) return null;
   return { apiUrl, deviceName: deviceName ?? "" } satisfies Registration;
+}
+
+export type ChangeApiUrlResult =
+  { ok: true; apiUrl: string; deviceName: string } | { ok: false; message: string };
+
+/**
+ * Troca o endereço da API (modo manutenção, depois do PIN). Só grava se o servidor novo
+ * reconhece o token deste tablet (`GET /devices/me`) e é o mesmo registro: o token, a
+ * fila e o ranking local continuam. Servidor com outro banco exige registrar de novo.
+ * Antes de mandar o token, confere sem token (`GET /health`) se o endereço é mesmo a
+ * API do Hub: endereço digitado errado não recebe o token (revisão LGPD da fase 3).
+ */
+export async function changeApiUrl(
+  raw: string,
+  deps: Pick<RegistrationDeps, "store" | "secrets" | "fetch">,
+): Promise<ChangeApiUrlResult> {
+  const apiUrl = normalizeApiUrl(raw);
+  if (!apiUrl) return { ok: false, message: "Endereço inválido. Exemplo: http://10.0.0.10:3000" };
+  const token = await deps.secrets.get("hub.deviceToken");
+  if (!token) return { ok: false, message: "Este tablet não está registrado." };
+
+  const offline = {
+    ok: false as const,
+    message:
+      "A API não respondeu nesse endereço. Confira o endereço e se o tablet está na rede do Procon-ES.",
+  };
+  const health = await createApiClient({ baseUrl: apiUrl, fetch: deps.fetch }).get(
+    "/health",
+    healthResponseSchema,
+  );
+  if (!health.ok) {
+    if (health.kind === "offline") return offline;
+    return { ok: false, message: "Esse endereço não é da API do Hub. Confira o endereço." };
+  }
+
+  const api = createApiClient({ baseUrl: apiUrl, token, fetch: deps.fetch });
+  const res = await api.get("/devices/me", deviceMeResponseSchema);
+  const notThisServer = {
+    ok: false as const,
+    message:
+      "Esse servidor não reconhece este tablet. Se for um servidor novo, o tablet precisa ser registrado de novo (limpar os dados do app nas configurações do Android).",
+  };
+  if (!res.ok) {
+    if (res.kind === "offline") return offline;
+    if (res.kind === "http" && (res.status === 401 || res.status === 403)) return notThisServer;
+    if (res.kind === "http" && res.status === 429)
+      return { ok: false, message: "Muitas tentativas. Espere um minuto e tente de novo." };
+    return {
+      ok: false,
+      message: "A API respondeu algo inesperado. Confira se o endereço está certo.",
+    };
+  }
+  const deviceId = await getMeta(deps.store.db, "deviceId");
+  if (deviceId && deviceId !== res.data.deviceId) return notThisServer;
+
+  await deps.store.write(async (db) => {
+    await setMeta(db, "apiUrl", apiUrl);
+    await setMeta(db, "deviceName", res.data.name);
+  });
+  return { ok: true, apiUrl, deviceName: res.data.name };
 }
