@@ -61,6 +61,7 @@ Todos na raiz do repositório:
 | Comando                              | O quê                                                                           |
 | ------------------------------------ | ------------------------------------------------------------------------------- |
 | `pnpm install`                       | Instala dependências de todo o monorepo                                         |
+| `pnpm dev`                           | Sobe tudo: Docker, Postgres, migrations, túnel do tablet, API e painel          |
 | `pnpm check`                         | Formatação + typecheck + lint + testes (antes de commitar; exige Docker aberto) |
 | `pnpm typecheck` / `lint` / `test`   | Cada verificação isolada, via Turborepo                                         |
 | `pnpm format`                        | Formata tudo com Prettier                                                       |

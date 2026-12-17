@@ -47,6 +47,24 @@ Variáveis de ambiente necessárias para o build Android: `JAVA_HOME` e `ANDROID
 - **Expo SDK 58** (React Native 0.88), ver ADR 0009. Os tablets rodam a versão mais recente do Android.
 - O pnpm 12 recusa versões de pacotes publicadas há pouco tempo (proteção contra ataques à cadeia de dependências). **Não** adicione exceções em `minimumReleaseAgeExclude`; se uma versão nova for barrada, use a anterior.
 
+## Subir tudo de uma vez (dia a dia)
+
+```powershell
+pnpm dev
+```
+
+Na raiz do repositório. Faz, em ordem:
+
+1. Abre o Docker Desktop, se estiver fechado, e espera ele responder.
+2. Sobe o Postgres e espera ficar pronto.
+3. Aplica as migrations pendentes.
+4. Se houver tablet no cabo USB, liga o túnel do adb (`adb reverse tcp:3000`): no tablet, a API fica em `http://localhost:3000`.
+5. Liga a API (recarrega sozinha ao salvar um arquivo) e o painel (`http://localhost:5173/painel/`), com a saída dos dois no mesmo terminal, marcada com `[api]` e `[painel]`.
+
+**Ctrl+C** desliga a API e o painel. O Postgres continua ligado; `pnpm db:down` desliga. Se a porta 3000 ou 5173 já estiver em uso (API ou painel abertos em outro terminal), o comando avisa e não sobe nada.
+
+O APK continua sendo gerado à parte (ver "Gerar o APK do tablet").
+
 ## Primeira vez numa máquina
 
 ```powershell
@@ -129,7 +147,7 @@ As imagens vão para `apps/api/data/assets` (fora do git). A API precisa ser rei
 
 ### Painel web
 
-Com a API ligada (`pnpm --filter @hub/api start`):
+Com a API ligada (ou tudo junto com `pnpm dev`, acima):
 
 - **Desenvolvimento:** `pnpm --filter @hub/admin dev` e abrir `http://localhost:5173/painel/`. O Vite recarrega a cada mudança e repassa `/auth`, `/admin`, `/assets` e `/health` para a API na porta 3000.
 - **Como fica no servidor:** `pnpm --filter @hub/admin build` e abrir `http://localhost:3000/painel/`, servido pela própria API (pasta `apps/admin/dist`, ou `ADMIN_DIR`). A API lê a pasta ao iniciar: depois de um build novo, reinicie a API.
