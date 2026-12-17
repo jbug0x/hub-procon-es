@@ -97,3 +97,51 @@ export const adminScoresQuerySchema = z.object({
   hidden: z.enum(["true", "false"]).default("false"),
   limit: z.coerce.number().int().min(1).max(200).default(100),
 });
+
+// ───────────── Estatísticas (só números de uso, nada de pessoa) ─────────────
+
+/** Fuso das estatísticas: o dia de uma partida é o dia no Espírito Santo. */
+export const STATS_TIMEZONE = "America/Sao_Paulo";
+export const STATS_MAX_DAYS = 366;
+
+const dateOnlySchema = z.iso.date();
+
+/** Período em datas locais, `from` e `to` inclusive. Sem datas: últimos 30 dias. */
+export const adminStatsQuerySchema = z
+  .object({ from: dateOnlySchema.optional(), to: dateOnlySchema.optional() })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, "A data inicial é depois da final.");
+
+const usageSchema = z.object({
+  started: z.int().min(0),
+  finished: z.int().min(0),
+  /** Iniciadas e não terminadas (saiu no meio). */
+  abandoned: z.int().min(0),
+});
+
+export const adminStatsSchema = z.object({
+  from: dateOnlySchema,
+  to: dateOnlySchema,
+  totals: usageSchema.extend({ scoresSaved: z.int().min(0) }),
+  perGame: z.array(
+    usageSchema.extend({
+      gameId: idSchema,
+      title: z.string(),
+      status: gameStatusSchema,
+      /** Pontuações com apelido salvas no período. */
+      scoresSaved: z.int().min(0),
+      averagePoints: z.number().nullable(),
+      /** Maior pontuação visível no ranking (ocultadas não contam). */
+      record: z.object({ points: z.int(), nickname: z.string() }).nullable(),
+    }),
+  ),
+  perDevice: z.array(
+    usageSchema.extend({
+      deviceId: idSchema,
+      name: z.string(),
+      active: z.boolean(),
+      lastSyncAt: dateTimeSchema.nullable(),
+    }),
+  ),
+  perDay: z.array(z.object({ date: dateOnlySchema, started: z.int(), finished: z.int() })),
+});
+export type AdminStats = z.infer<typeof adminStatsSchema>;

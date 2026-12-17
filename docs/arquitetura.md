@@ -225,8 +225,9 @@ O editor publica direto, sem aprovação. Permissões são checadas **na API**; 
 | `POST /admin/games/:id/content`, `PUT .../content/:itemId`, `POST .../content/:itemId/archive` (conteúdo validado pelo schema do tipo do jogo) | admin, editor |
 | `GET /admin/games/:id/scores` (`?hidden=true` para as ocultadas)                                                                               | todos         |
 | `POST /admin/scores/:id/hide`, `POST /admin/scores/:id/unhide` (ADR 0010)                                                                      | admin, editor |
+| `GET /admin/stats?from=&to=` (datas locais, até 366 dias; padrão: últimos 30)                                                                  | todos         |
 
-Estatísticas entram na etapa 5 da Fase 4.
+As estatísticas são só contagens: partidas iniciadas, terminadas e abandonadas (iniciada sem `finished`), por jogo, por tablet e por dia (fuso `America/Sao_Paulo`), e pontuações salvas, média e recorde visível por jogo.
 
 ## Estados de um jogo
 

@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 4 — Painel web. Etapas 1 (base), 2 (login), 3 (jogos e perguntas) e 4 (moderação do ranking) feitas; próxima: etapa 5 (estatísticas).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
+**Fase 4 — Painel web. Etapas 1 (base), 2 (login), 3 (jogos e perguntas), 4 (moderação do ranking) e 5 (estatísticas) feitas; próxima: etapa 6 (tablets, usuários e auditoria).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
 
 ## Próximos passos
 
@@ -67,6 +67,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 - [x] Etapa 2: login, sair, trocar a própria senha, aviso de sessão encerrada e menu por perfil (admin, editor, observador)
 - [x] Etapa 3: lista de jogos (com arquivados à parte), criar jogo (só admin, nasce oculto), ficha com título, descrição, público, capa e estado (estado só admin); editor de perguntas do `@hub/game-quiz/admin` (4 alternativas, a certa, explicação, lista compacta com busca e 25 por página, pré-visualização e arquivar; sem reordenar, porque o tablet sorteia as perguntas). Toda escrita gera versão de conteúdo e auditoria na mesma transação
 - [x] Etapa 4: página Ranking (por jogo, abas "No ranking" e "Ocultadas", com o tablet que gravou), ocultar com confirmação e reexibir (admin e editor); a sincronização avisa o tablet dono e a pontuação sai do ranking "Este tablet" (ADR 0010)
+- [x] Etapa 5: página Estatísticas (todos os perfis): período de 7/30/90 dias ou datas livres (até 366), totais (iniciadas, terminadas, abandonadas, apelidos salvos), gráfico de partidas por dia com tabela, por jogo (média e recorde sem as ocultadas) e por tablet (com a última sincronização). Dias no fuso de Brasília
 - [ ] Jogos: criar, editar conteúdo, mudar estado
 - [ ] Moderação do ranking
 - [ ] Estatísticas de uso
@@ -144,3 +145,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Mais 20 perguntas de exemplo por quiz (30 em cada, 120 no total), com a resposta certa distribuída por igual entre A–D; carregadas no banco local com `sample-games --atualizar`                                                                                                                                                                                                              |
 | 2026-12-17 | Painel: botão "Arquivar jogo" (só admin, com confirmação) para remover um jogo, e "Restaurar jogo" nos arquivados (volta oculto); "Arquivado" saiu da lista de estados da ficha                                                                                                                                                                                                               |
 | 2026-12-17 | Fase 4, etapa 4: moderação do ranking (ADR 0010). API: `scores.moderation_version`, rotas `/admin/games/:id/scores` e `/admin/scores/:id/hide                                                                                                                                                                                                                                                 | unhide`, `moderation`em`/sync/content`só com as pontuações do tablet. Tablet:`hidden_at` local, ranking e posição sem as ocultadas. Página Ranking no painel. Revisada pelo revisor-sync (migração do tablet zera a versão do conteúdo). 4 testes novos na API, 4 no tablet |
+| 2026-12-17 | Fase 4, etapa 5: estatísticas. `GET /admin/stats?from=&to=` (todos os perfis, só contagens), página Estatísticas com gráfico por dia. 3 testes novos na API                                                                                                                                                                                                                                   |
