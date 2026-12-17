@@ -29,9 +29,10 @@ export function HubScreen({ store, sync, onOpenGame, onOpenRanking, onBrandPress
   // Relê o banco local a cada rodada de sincronização.
   useEffect(() => {
     let alive = true;
-    void store
+    store
       .read(async (db) => ({ games: await visibleGames(db), covers: await downloadedAssets(db) }))
-      .then((d) => alive && setData(d));
+      .then((d) => alive && setData(d))
+      .catch(() => alive && setData((old) => old ?? { games: [], covers: new Set() }));
     return () => {
       alive = false;
     };

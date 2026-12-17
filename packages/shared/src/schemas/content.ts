@@ -22,9 +22,16 @@ export const syncGameSchema = z.object({
   title: z.string(),
   description: z.string(),
   coverSha256: sha256Schema.nullable(),
-  status: gameStatusSchema,
-  /** Opcional para aceitar API antiga; o tablet usa `todos` quando falta. */
-  audience: gameAudienceSchema.optional(),
+  /**
+   * Estado que este APK não conhece (criado numa versão futura) vira `hidden`: some do hub
+   * em vez de travar a sincronização inteira do tablet.
+   */
+  status: gameStatusSchema.catch("hidden"),
+  /**
+   * Opcional para aceitar API antiga; público desconhecido (versão futura) vira `todos`,
+   * pelo mesmo motivo do `status`.
+   */
+  audience: gameAudienceSchema.optional().catch("todos"),
   sortOrder: z.int(),
   config: z.unknown(),
   version: z.int().min(0),

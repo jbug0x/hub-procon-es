@@ -21,6 +21,11 @@ import { HubScreen } from "./screens/HubScreen";
 import { RegisterScreen } from "./screens/RegisterScreen";
 import { useSync } from "./sync/useSync";
 
+/** Aba "Geral" do ranking: espera curta pela API. */
+const GLOBAL_TIMEOUT_MS = 4000;
+/** Intervalo mínimo entre dois pedidos de fixação ao Android. */
+const PIN_ASK_GAP_MS = 30_000;
+
 type State =
   | { screen: "loading" }
   | { screen: "error"; message: string }
@@ -61,9 +66,17 @@ export function App() {
   const apiUrl = registered?.apiUrl ?? null;
   const loadGlobal = useCallback(
     async (gameId: string) => {
-      const token = apiUrl ? await secureStore.get("hub.deviceToken") : null;
-      const api = apiUrl && token ? createApiClient({ baseUrl: apiUrl, token }) : null;
-      return fetchGlobalRanking(api, gameId);
+      try {
+        const token = apiUrl ? await secureStore.get("hub.deviceToken") : null;
+        // Tempo curto: fora da rede, o público não deve esperar 8 s pela mensagem.
+        const api =
+          apiUrl && token
+            ? createApiClient({ baseUrl: apiUrl, token, timeoutMs: GLOBAL_TIMEOUT_MS })
+            : null;
+        return await fetchGlobalRanking(api, gameId);
+      } catch {
+        return { kind: "error" } as const;
+      }
     },
     [apiUrl],
   );
@@ -75,12 +88,18 @@ export function App() {
   const guard = useRef(createPinGuard()).current;
   const secret = useRef(createSecretTap()).current;
   const idle = useRef<ReturnType<typeof createIdleTimer> | null>(null);
+  const lastPinAsk = useRef(0);
 
   // Fixa o app na tela (o Android pede confirmação), menos em manutenção.
   useEffect(() => {
     if (!isHome || maintenance) return;
+    // Se a pessoa recusar o aviso do Android, não pergunta de novo na mesma hora
+    // (o próprio aviso pode fazer o app "voltar ao primeiro plano").
     const pin = () => {
-      if (!kiosk.isPinned()) kiosk.start();
+      const now = Date.now();
+      if (kiosk.isPinned() || now - lastPinAsk.current < PIN_ASK_GAP_MS) return;
+      lastPinAsk.current = now;
+      kiosk.start();
     };
     pin();
     const sub = AppState.addEventListener("change", (s) => s === "active" && pin());

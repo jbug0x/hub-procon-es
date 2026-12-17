@@ -174,6 +174,15 @@ try {
               names.push(s.title);
             }
             for (const s of again) {
+              const [before] = await tx
+                .select({
+                  slug: games.slug,
+                  title: games.title,
+                  status: games.status,
+                  audience: games.audience,
+                })
+                .from(games)
+                .where(eq(games.slug, s.slug));
               const [game] = await tx
                 .update(games)
                 .set({
@@ -190,6 +199,7 @@ try {
                 action: "atualizar_jogo_exemplo_pelo_terminal",
                 entity: "game",
                 entityId: game?.id,
+                before,
                 after: { slug: s.slug, title: s.title, status: s.status, audience: s.audience },
               });
               names.push(`${s.title} (atualizado)`);

@@ -12,6 +12,22 @@ import type { SyncState } from "../sync/useSync";
 
 type Tab = "local" | "global";
 
+const GLOBAL_MESSAGES = {
+  offline: {
+    title: "Ranking geral indisponível aqui",
+    text: "O ranking com todos os tablets aparece quando este aparelho está na rede do Procon-ES. Suas pontuações estão guardadas e serão enviadas assim que ele voltar.",
+  },
+  not_found: {
+    title: "Jogo fora do ranking geral",
+    text: "Este jogo ainda não está no ranking geral. As pontuações deste tablet estão guardadas.",
+  },
+  // Tablet desativado, limite de pedidos ou resposta inesperada: na rede, mas sem resposta útil.
+  error: {
+    title: "Ranking geral indisponível no momento",
+    text: "Não foi possível mostrar o ranking com todos os tablets agora. Tente de novo mais tarde. As pontuações deste tablet estão guardadas.",
+  },
+} as const satisfies Record<Exclude<GlobalRanking["kind"], "ok">, { title: string; text: string }>;
+
 interface Props {
   store: Store;
   sync: SyncState;
@@ -40,10 +56,15 @@ export function RankingScreen({
   const [global, setGlobal] = useState<GlobalRanking | "loading">("loading");
   const game = games.find((g) => g.id === gameId);
 
+  // Trocar de jogo mostra o carregando; a releitura a cada sincronização mantém a lista
+  // na tela até chegar a nova (senão piscaria a cada minuto).
+  useEffect(() => setLocal(null), [gameId]);
   useEffect(() => {
     let alive = true;
-    setLocal(null);
-    void store.read((db) => localRanking(db, gameId)).then((r) => alive && setLocal(r));
+    store
+      .read((db) => localRanking(db, gameId))
+      .then((r) => alive && setLocal(r))
+      .catch(() => alive && setLocal([]));
     return () => {
       alive = false;
     };
@@ -53,7 +74,9 @@ export function RankingScreen({
     if (tab !== "global") return;
     let alive = true;
     setGlobal("loading");
-    void loadGlobal(gameId).then((r) => alive && setGlobal(r));
+    loadGlobal(gameId)
+      .then((r) => alive && setGlobal(r))
+      .catch(() => alive && setGlobal({ kind: "error" }));
     return () => {
       alive = false;
     };
@@ -130,16 +153,7 @@ export function RankingScreen({
             )
           ) : (
             <Message
-              title={
-                global.kind === "not_found"
-                  ? "Jogo fora do ranking geral"
-                  : "Ranking geral indisponível aqui"
-              }
-              text={
-                global.kind === "not_found"
-                  ? "Este jogo ainda não está no ranking geral. As pontuações deste tablet estão guardadas."
-                  : "O ranking com todos os tablets aparece quando este aparelho está na rede do Procon-ES. Suas pontuações estão guardadas e serão enviadas assim que ele voltar."
-              }
+              {...GLOBAL_MESSAGES[global.kind]}
               action={{ label: "Ver ranking deste tablet", onPress: () => setTab("local") }}
             />
           ))}

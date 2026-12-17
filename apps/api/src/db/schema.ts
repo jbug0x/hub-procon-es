@@ -23,7 +23,12 @@ import {
 } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
-const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+// `$onUpdate` é só no código (Drizzle preenche em todo update), não muda o banco.
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
 
 export const userRole = pgEnum("user_role", USER_ROLES);
 export const gameStatus = pgEnum("game_status", GAME_STATUSES);

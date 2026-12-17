@@ -16,6 +16,7 @@ import {
 import { logSync } from "../db/log";
 import { contentVersion } from "../db/meta";
 import { applyEventResult, applyScoreResult, pendingEvents, pendingScores } from "../db/queue";
+import { errorText } from "./error-text";
 
 /** Onde as imagens ficam no tablet (nome do arquivo = hash). */
 export interface AssetFiles {
@@ -192,7 +193,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
       } catch (err) {
         partial = true;
         await markAssetFailed(store, asset.sha256, now());
-        await log("error", `Imagem ${short} não gravada no tablet: ${String(err)}`);
+        await log("error", `Imagem ${short} não gravada no tablet: ${errorText(err)}`);
         continue;
       }
       await markAssetDownloaded(store, asset.sha256, now());
@@ -217,7 +218,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
       }
       return err.outcome;
     }
-    await log("error", `Erro no tablet durante a sincronização: ${String(err)}`);
+    await log("error", `Erro no tablet durante a sincronização: ${errorText(err)}`);
     return { status: "error" };
   }
 }
