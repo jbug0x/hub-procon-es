@@ -695,3 +695,21 @@ textarea.input {
   height: 18px;
   accent-color: var(--cor-success);
 }
+
+/* Remover (arquivar) e restaurar jogo */
+.danger-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid var(--erro-200);
+}
+.danger-box .button-danger {
+  flex-shrink: 0;
+}
+.restore-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}

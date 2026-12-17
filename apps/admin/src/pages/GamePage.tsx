@@ -11,7 +11,7 @@ import {
   type GameStatus,
 } from "@hub/shared";
 import { type FormEvent, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { z } from "zod";
 
 import { api, uploadImage } from "../api";
@@ -47,6 +47,9 @@ export function GamePage() {
           {STATUS_LABELS[game.status]}
         </span>
       </div>
+      {game.status === "archived" && (
+        <RestoreBox gameId={game.id} isAdmin={user.role === "admin"} onDone={reload} />
+      )}
       {game.status === "active" && game.activeItems === 0 && (
         <p className="notice notice-warn">
           Este jogo está ativo, mas sem perguntas: nos tablets ele abre vazio.
@@ -88,7 +91,103 @@ export function GamePage() {
           Este painel ainda não sabe editar o conteúdo de jogos do tipo “{game.typeId}”.
         </div>
       )}
+      {user.role === "admin" && game.status !== "archived" && (
+        <ArchiveBox gameId={game.id} title={game.title} />
+      )}
     </section>
+  );
+}
+
+/**
+ * "Remover" um jogo é arquivar (nada é apagado de verdade): some dos tablets e da lista
+ * principal, e estatísticas e ranking ficam guardados. Só admin; pede confirmação.
+ */
+function ArchiveBox({ gameId, title }: { gameId: string; title: string }) {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const archive = async () => {
+    if (
+      !window.confirm(
+        `Arquivar “${title}”?\n\nO jogo sai dos tablets na próxima sincronização e some da lista principal. Estatísticas e ranking ficam guardados, e dá para restaurar depois em “Ver arquivados”.`,
+      )
+    )
+      return;
+    setBusy(true);
+    const r = await api(`/admin/games/${gameId}`, adminGameSchema, {
+      method: "PATCH",
+      body: { status: "archived" },
+    });
+    setBusy(false);
+    if (!r.ok) return setError(r.message);
+    void navigate("/jogos");
+  };
+
+  return (
+    <div className="card danger-box">
+      <div>
+        <h2 className="section-title">Remover jogo</h2>
+        <p className="muted small">
+          O jogo é arquivado: sai dos tablets e da lista, mas as estatísticas e o ranking ficam
+          guardados. Dá para restaurar depois.
+        </p>
+        {error && <p className="form-error">{error}</p>}
+      </div>
+      <button
+        type="button"
+        className="button button-danger"
+        disabled={busy}
+        onClick={() => void archive()}
+      >
+        {busy ? "Arquivando…" : "Arquivar jogo"}
+      </button>
+    </div>
+  );
+}
+
+/** Aviso de jogo arquivado; o admin pode restaurar (volta oculto, para revisar antes). */
+function RestoreBox({
+  gameId,
+  isAdmin,
+  onDone,
+}: {
+  gameId: string;
+  isAdmin: boolean;
+  onDone: () => Promise<void>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const restore = async () => {
+    setBusy(true);
+    const r = await api(`/admin/games/${gameId}`, adminGameSchema, {
+      method: "PATCH",
+      body: { status: "hidden" },
+    });
+    setBusy(false);
+    if (!r.ok) return setError(r.message);
+    await onDone();
+  };
+
+  return (
+    <div className="notice notice-warn restore-box">
+      <span>
+        Este jogo está arquivado: não aparece nos tablets nem na lista principal.
+        {isAdmin && " Ao restaurar, ele volta oculto; ative quando estiver pronto."}
+        {error && <span className="form-error block">{error}</span>}
+      </span>
+      {isAdmin && (
+        <button
+          type="button"
+          className="button button-small"
+          disabled={busy}
+          onClick={() => void restore()}
+        >
+          {busy ? "Restaurando…" : "Restaurar jogo"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -138,14 +237,6 @@ function GameForm({
       return setMessage({ ok: false, text: "O título precisa de pelo menos 3 letras." });
     const body: Record<string, unknown> = { title, description, audience };
     if (isAdmin && status !== game.status) body.status = status;
-    if (
-      status === "archived" &&
-      game.status !== "archived" &&
-      !window.confirm(
-        "Arquivar o jogo? Ele some dos tablets e da lista principal (dá para restaurar).",
-      )
-    )
-      return;
     void patch(body, "Alterações salvas. Os tablets recebem na próxima sincronização.");
   };
 
@@ -222,11 +313,13 @@ function GameForm({
               disabled={!isAdmin}
               onChange={(e) => setStatus(e.target.value as GameStatus)}
             >
-              {GAME_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABELS[s]}
-                </option>
-              ))}
+              {GAME_STATUSES.filter((s) => s !== "archived" || game.status === "archived").map(
+                (s) => (
+                  <option key={s} value={s}>
+                    {STATUS_LABELS[s]}
+                  </option>
+                ),
+              )}
             </select>
             <span className="field-hint">{STATUS_HELP[status]}</span>
           </label>
