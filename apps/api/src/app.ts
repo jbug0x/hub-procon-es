@@ -14,6 +14,7 @@ import type { Config } from "./config";
 import type { Database } from "./db/client";
 import { HttpError } from "./errors";
 import { serializeError } from "./log";
+import { panelRoutes } from "./plugins/panel";
 import { rateLimitOptions } from "./plugins/rate-limit";
 import { adminAssetRoutes } from "./routes/admin/assets";
 import { adminAuditRoutes } from "./routes/admin/audit";
@@ -29,7 +30,8 @@ import { syncRoutes } from "./routes/sync";
 export interface AppDeps {
   /** Só para testes: para onde vão os logs (padrão: saída do processo). */
   logStream?: { write(line: string): void };
-  config: Pick<Config, "LOG_LEVEL" | "NODE_ENV" | "ASSETS_DIR" | "COOKIE_SECURE">;
+  config: Pick<Config, "LOG_LEVEL" | "NODE_ENV" | "ASSETS_DIR" | "COOKIE_SECURE"> &
+    Partial<Pick<Config, "ADMIN_DIR">>;
   db: Database;
 }
 
@@ -99,6 +101,7 @@ export function buildApp({ config, db, logStream }: AppDeps) {
   app.register(adminDeviceRoutes);
   app.register(adminAuditRoutes);
   app.register(adminAssetRoutes(config.ASSETS_DIR));
+  app.register(panelRoutes(config.ADMIN_DIR));
   return app;
 }
 

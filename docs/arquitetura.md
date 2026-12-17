@@ -55,6 +55,12 @@ da última sincronização e guarda as pontuações numa fila local.
 
 - Estatísticas de uso, gerenciamento de jogos e conteúdo, moderação do ranking, usuários, auditoria.
 - O editor de conteúdo de cada jogo vem do próprio módulo do jogo.
+- React + Vite + React Router. Cores e fontes de `@hub/ui`: `cssVariables()` e as fontes empacotadas são injetadas na abertura (`src/theme.ts`); o CSS usa só `var(--cor-*)` e `var(--azul-*)`.
+- Servido pela própria API em `/painel` (`apps/api/src/plugins/panel.ts`, decisão de 2026-12-17), a partir de `ADMIN_DIR` (padrão `../admin/dist`). Mesmo endereço da API: o cookie de sessão funciona sem configuração de CORS.
+  - Qualquer caminho em `/painel/*` abre o `index.html` (as rotas são do navegador); arquivos com hash em `assets/` têm cache longo; `index.html` sem cache.
+  - Cabeçalhos: `Content-Security-Policy` só com `'self'` (nada de CDN, fonte ou script de fora), `frame-ancestors 'none'`, `nosniff`, `no-referrer`. Valem só para o painel, não para as rotas da API.
+  - Sem build, `/painel` responde 503 com a instrução.
+- Chamadas à API por `api()` (`apps/admin/src/api.ts`): mesma origem, resposta validada com o schema Zod de `@hub/shared`.
 
 ## Módulos de jogo
 

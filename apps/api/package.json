@@ -19,6 +19,7 @@
     "@fastify/cookie": "^11.1.5",
     "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
     "@hub/game-quiz": "workspace:*",
     "@hub/shared": "workspace:*",
     "@node-rs/argon2": "^2.2.2",

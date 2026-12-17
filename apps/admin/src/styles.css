@@ -1,0 +1,192 @@
+/* Cores, raios e fontes só por variáveis de @hub/ui (geradas em theme.ts). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--cor-background);
+  color: var(--cor-text);
+  font-family: var(--fonte-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--cor-primary);
+}
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabeçalho no padrão do site */
+.header-top {
+  position: relative;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  overflow: hidden;
+  background: var(--cor-card);
+}
+.brand {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1;
+}
+.brand-name {
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: 1px;
+  color: var(--cor-primary);
+  line-height: 1.1;
+}
+.brand-sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cor-text-muted);
+}
+.shapes {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+}
+.shape {
+  position: absolute;
+  top: -20px;
+  bottom: -20px;
+  right: -200px;
+  transform: skewX(-38deg);
+}
+.shape-a {
+  left: 40px;
+  background: var(--azul-700);
+}
+.shape-b {
+  left: 180px;
+  background: var(--azul-800);
+}
+.shape-c {
+  left: 420px;
+  background: var(--azul-600);
+}
+.gov {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--cor-on-primary);
+}
+.gov-name {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.gov-sub {
+  font-size: 13px;
+}
+.band {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  background: var(--cor-primary-pressed);
+  color: var(--cor-on-primary);
+}
+.band-title {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* Corpo: menu lateral + conteúdo */
+.body {
+  flex: 1;
+  display: flex;
+}
+.menu {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 16px;
+  background: var(--cor-card);
+  border-right: 1px solid var(--cor-border);
+}
+.menu-item {
+  display: block;
+  padding: 10px 16px;
+  border-radius: var(--raio-botao);
+  color: var(--cor-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.menu-item:hover {
+  background: var(--cor-primary-soft);
+}
+.menu-item.active {
+  background: var(--cor-primary);
+  color: var(--cor-on-primary);
+}
+.content {
+  flex: 1;
+  padding: 32px 40px;
+  min-width: 0;
+}
+
+/* Blocos comuns */
+.page {
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.page-title {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: 30px;
+  color: var(--cor-text-title);
+}
+.muted {
+  margin: 0;
+  color: var(--cor-text-muted);
+}
+.card {
+  padding: 20px 24px;
+  border-radius: var(--raio-card);
+  background: var(--cor-card);
+  box-shadow: var(--sombra-card);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cor-text-muted);
+}
+.dot-ok {
+  background: var(--cor-success);
+}
+.dot-offline {
+  background: var(--cor-error);
+}

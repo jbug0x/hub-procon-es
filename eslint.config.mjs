@@ -93,6 +93,11 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // Painel web (e o editor de cada jogo, que roda nele).
+    files: ["apps/admin/src/**", "packages/games/*/src/admin/**"],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
     // Config plugins do Expo: o CLI carrega em CommonJS.
     files: ["apps/tablet/plugins/**/*.js"],
     languageOptions: { sourceType: "commonjs", globals: { ...globals.node } },

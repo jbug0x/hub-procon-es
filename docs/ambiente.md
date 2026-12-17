@@ -121,6 +121,13 @@ pnpm --filter @hub/api sample-games seu.usuario
 
 As imagens vão para `apps/api/data/assets` (fora do git). A API precisa ser reiniciada depois de mudar o código: ela não recarrega sozinha.
 
+### Painel web
+
+Com a API ligada (`pnpm --filter @hub/api start`):
+
+- **Desenvolvimento:** `pnpm --filter @hub/admin dev` e abrir `http://localhost:5173/painel/`. O Vite recarrega a cada mudança e repassa `/auth`, `/admin`, `/assets` e `/health` para a API na porta 3000.
+- **Como fica no servidor:** `pnpm --filter @hub/admin build` e abrir `http://localhost:3000/painel/`, servido pela própria API (pasta `apps/admin/dist`, ou `ADMIN_DIR`). A API lê a pasta ao iniciar: depois de um build novo, reinicie a API.
+
 ### Gerar o APK do tablet
 
 Num terminal **comum** (fora do Claude Code: o isolamento dele bloqueia a conexão local que o Gradle usa), na raiz do repositório:
