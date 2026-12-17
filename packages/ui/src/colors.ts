@@ -54,6 +54,8 @@ export const colors = {
   blockedBorder: palette.neutral[300],
   /** (bloqueado-selo) Selo "Bloqueado"; texto branco. */
   blockedBadge: palette.neutral[700],
+  /** (sobreposição) Fundo escurecido atrás de janelas (PIN da equipe): azul-900 a 60%. */
+  overlay: "rgba(0, 31, 64, 0.6)",
 } as const;
 
 /**

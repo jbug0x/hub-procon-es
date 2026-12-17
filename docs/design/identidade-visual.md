@@ -54,6 +54,7 @@ No código os papéis ficam em `colors` de `@hub/ui`, com nomes em inglês (`pri
 | `fundo`           | neutro-50                          | Fundo das telas                                                              |
 | `card`            | branco                             | Cards                                                                        |
 | `borda`           | neutro-200                         | Divisórias                                                                   |
+| `sobreposição`    | azul-900 a 60%                     | Fundo escurecido atrás de janelas (PIN da equipe)                            |
 | Medalhas          | dourado-300, neutro-200, `#d9a77c` | Ouro, prata, bronze no ranking                                               |
 | `bloqueado-fundo` | neutro-100                         | Cartão de jogo bloqueado (com borda tracejada `bloqueado-borda`, neutro-300) |
 | `bloqueado-selo`  | neutro-700                         | Selo "Bloqueado" sobre o cartão; texto branco                                |

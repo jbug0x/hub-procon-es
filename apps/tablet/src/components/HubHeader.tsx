@@ -1,23 +1,37 @@
 import { colors, palette, spacing, textStyles } from "@hub/ui";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 /**
  * Cabeçalho do hub, como o do site do Procon-ES: fundo branco, marca à esquerda, formas
  * diagonais azuis à direita com o nome do governo. A faixa azul embaixo leva o título
  * e os controles (`children`).
  */
-export function HubHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function HubHeader({
+  title,
+  children,
+  onBrandPress,
+}: {
+  title: string;
+  children?: ReactNode;
+  /** Gesto escondido do quiosque: toques na marca (sem dica visual nem leitura de tela). */
+  onBrandPress?: (() => void) | undefined;
+}) {
   return (
     <View>
       <View style={styles.top}>
         {/* Marca provisória até chegar o arquivo oficial da logo (ver PROGRESSO). */}
-        <View style={styles.brand}>
+        <Pressable
+          style={styles.brand}
+          onPress={onBrandPress}
+          accessible={false}
+          android_disableSound
+        >
           <Text style={[textStyles.screenTitle, styles.brandName]}>PROCON-ES</Text>
           <Text style={[textStyles.label, styles.brandSub]}>
             Instituto Estadual de Proteção e Defesa do Consumidor
           </Text>
-        </View>
+        </Pressable>
         <View style={styles.shapes} pointerEvents="none">
           <View style={[styles.shape, styles.shapeA]} />
           <View style={[styles.shape, styles.shapeB]} />

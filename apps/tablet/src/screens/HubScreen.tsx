@@ -18,10 +18,11 @@ interface Props {
   sync: SyncState;
   onOpenGame: (game: LocalGame) => void;
   onOpenRanking: (games: LocalGame[]) => void;
+  onBrandPress?: (() => void) | undefined;
 }
 
 /** Tela inicial: grade de jogos lida do banco local (nunca espera a rede). */
-export function HubScreen({ store, sync, onOpenGame, onOpenRanking }: Props) {
+export function HubScreen({ store, sync, onOpenGame, onOpenRanking, onBrandPress }: Props) {
   const [data, setData] = useState<{ games: LocalGame[]; covers: Set<string> } | null>(null);
   const [width, setWidth] = useState(0);
 
@@ -41,7 +42,7 @@ export function HubScreen({ store, sync, onOpenGame, onOpenRanking }: Props) {
 
   return (
     <View style={styles.screen}>
-      <HubHeader title="Jogos do consumidor">
+      <HubHeader title="Jogos do consumidor" onBrandPress={onBrandPress}>
         {active.length > 0 && (
           <Pressable
             accessibilityRole="button"

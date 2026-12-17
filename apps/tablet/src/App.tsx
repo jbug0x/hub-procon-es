@@ -1,12 +1,16 @@
-import { colors, textStyles } from "@hub/ui";
+import { colors, radius, spacing, textStyles, touch } from "@hub/ui";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Store } from "./db/client";
 import { openLocalStore } from "./db/open";
 import { pinCrypto, secureStore } from "./device/native";
 import { hideSystemBars } from "./device/system-bars";
+import { kiosk } from "./device/kiosk";
+import { verifyPin } from "./device/pin";
+import { type PinCheck, PinPad } from "./components/PinPad";
+import { createIdleTimer, createPinGuard, createSecretTap, IDLE_MS } from "./kiosk/rules";
 import { currentRegistration, type RegistrationInput, registerTablet } from "./device/registration";
 import type { LocalGame } from "./db/content";
 import { GameSoonScreen } from "./screens/GameSoonScreen";
@@ -64,6 +68,60 @@ export function App() {
     [apiUrl],
   );
 
+  // --- Quiosque (ADR 0009) ---
+  const isHome = state.screen === "home";
+  const [maintenance, setMaintenance] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
+  const guard = useRef(createPinGuard()).current;
+  const secret = useRef(createSecretTap()).current;
+  const idle = useRef<ReturnType<typeof createIdleTimer> | null>(null);
+
+  // Fixa o app na tela (o Android pede confirmação), menos em manutenção.
+  useEffect(() => {
+    if (!isHome || maintenance) return;
+    const pin = () => {
+      if (!kiosk.isPinned()) kiosk.start();
+    };
+    pin();
+    const sub = AppState.addEventListener("change", (s) => s === "active" && pin());
+    return () => sub.remove();
+  }, [isHome, maintenance]);
+
+  // Sem toque por IDLE_MS: volta ao hub, fecha o PIN e, se em manutenção, volta a fixar.
+  useEffect(() => {
+    if (!isHome) return;
+    const timer = createIdleTimer(IDLE_MS, () => {
+      setPinOpen(false);
+      setMaintenance(false);
+      setState((s) => (s.screen === "home" ? { ...s, game: undefined, ranking: undefined } : s));
+    });
+    idle.current = timer;
+    const sub = AppState.addEventListener("change", (s) => s === "active" && timer.poke());
+    return () => {
+      timer.stop();
+      sub.remove();
+      idle.current = null;
+    };
+  }, [isHome]);
+
+  const checkPin = useCallback(
+    async (pin: string): Promise<PinCheck> => {
+      const wait = guard.waitMs();
+      if (wait > 0) return { ok: false, waitMs: wait };
+      const stored = await secureStore.get("hub.pinHash");
+      if (stored && (await verifyPin(pin, stored, pinCrypto))) {
+        guard.succeed();
+        kiosk.stop();
+        setPinOpen(false);
+        setMaintenance(true);
+        return { ok: true };
+      }
+      guard.fail();
+      return { ok: false, waitMs: guard.waitMs() };
+    },
+    [guard],
+  );
+
   const register = useCallback(
     async (input: RegistrationInput) => {
       if (state.screen !== "register") throw new Error("estado inesperado");
@@ -86,7 +144,13 @@ export function App() {
   );
 
   return (
-    <View style={styles.root}>
+    <View
+      style={styles.root}
+      onStartShouldSetResponderCapture={() => {
+        idle.current?.poke();
+        return false;
+      }}
+    >
       <StatusBar hidden />
       {state.screen === "loading" && (
         <View style={styles.center}>
@@ -99,6 +163,22 @@ export function App() {
         </View>
       )}
       {state.screen === "register" && <RegisterScreen onSubmit={register} />}
+      {state.screen === "home" && maintenance && (
+        <View style={styles.maintenance}>
+          <Text style={[textStyles.bodyStrong, styles.maintenanceText]}>
+            Modo manutenção: o app não está fixado na tela. Volta sozinho após 2 minutos sem toque.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setMaintenance(false)}
+            style={styles.maintenanceButton}
+          >
+            <Text style={[textStyles.button, styles.maintenanceButtonText]}>
+              Voltar ao modo quiosque
+            </Text>
+          </Pressable>
+        </View>
+      )}
       {state.screen === "home" &&
         (state.ranking ? (
           <RankingScreen
@@ -119,11 +199,15 @@ export function App() {
             store={state.store}
             sync={sync}
             onOpenGame={(game) => setState({ ...state, game })}
+            onBrandPress={() => !maintenance && secret.tap() && setPinOpen(true)}
             onOpenRanking={(games) =>
               games[0] && setState({ ...state, ranking: { games, gameId: games[0].id } })
             }
           />
         ))}
+      {state.screen === "home" && pinOpen && (
+        <PinPad onSubmit={checkPin} onCancel={() => setPinOpen(false)} />
+      )}
     </View>
   );
 }
@@ -132,4 +216,21 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
   error: { color: colors.error },
+  maintenance: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xl,
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.accent,
+  },
+  maintenanceText: { flex: 1, color: colors.onAccent },
+  maintenanceButton: {
+    minHeight: touch.minTarget,
+    justifyContent: "center",
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.button,
+    backgroundColor: colors.onAccent,
+  },
+  maintenanceButtonText: { color: colors.accent },
 });

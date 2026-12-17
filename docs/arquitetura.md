@@ -39,7 +39,7 @@ da última sincronização e guarda as pontuações numa fila local.
   - Migrations do drizzle-kit embutidas em `migrations.generated.ts` (`pnpm --filter @hub/tablet db:generate`), aplicadas na abertura do app com `PRAGMA user_version`. Nunca editar migration já instalada num tablet.
   - Testes em Node (Vitest) com o SQLite do próprio Node no lugar do expo-sqlite.
 - **Sincronização:** de tempos em tempos (e ao voltar ao hub), tenta `GET /health` no endereço interno. Se responder, envia a fila e baixa o conteúdo novo. Se não responder, segue offline em silêncio.
-- **Modo quiosque:** app fixado na tela (fixação de tela do Android, ADR 0009), volta ao hub após inatividade, saída protegida por gesto oculto + PIN definido no registro do tablet (só o hash fica no aparelho). Cada tablet precisa de senha de bloqueio de tela para a fixação valer.
+- **Modo quiosque (`apps/tablet/src/kiosk`, módulo nativo `apps/tablet/modules/kiosk`):** depois do registro o app pede ao Android para se fixar na tela (`startLockTask`, fixação de tela, ADR 0009; o Android pede confirmação) e repete ao voltar ao primeiro plano. Módulo nativo local só em Kotlin, sem permissão nenhuma. Sem toque por 2 minutos, volta ao hub de qualquer tela. Saída da equipe: 5 toques na marca "PROCON-ES" do cabeçalho em até 3 s abrem o teclado do PIN (teclado próprio, sem o do Android); PIN certo libera a fixação e liga o **modo manutenção** (faixa dourada no topo), que volta a fixar pelo botão ou após 2 minutos sem toque. 5 PINs errados seguidos bloqueiam novas tentativas por 1 minuto. Cada tablet precisa de senha de bloqueio de tela para a fixação valer (ver `docs/ambiente.md`).
 
 ### API (`apps/api`)
 

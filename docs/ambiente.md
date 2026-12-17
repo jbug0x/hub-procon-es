@@ -152,3 +152,13 @@ Os passos do painel serão acrescentados aqui quando ele existir.
 
 - `.env` e variantes com segredos (há um `.env.example` de referência ao lado de cada um).
 - Chave de assinatura do APK (`*.keystore`, `*.jks`): guardar em local seguro fora do repositório e documentar aqui **onde** fica, não o conteúdo.
+
+### Preparar um tablet para o quiosque
+
+Uma vez por tablet, nas configurações do Android (os nomes podem mudar um pouco por fabricante):
+
+1. **Senha de bloqueio de tela:** Configurações > Segurança > Bloqueio de tela > PIN ou senha. Sem isso, qualquer pessoa sai da fixação com um gesto do sistema.
+2. **Fixação de app:** Configurações > Segurança e privacidade > Mais configurações de segurança > Fixação de app: ligar, e ligar também "Pedir PIN antes de liberar".
+3. Abrir o Hub Procon-ES e registrar o tablet. Quando o Android perguntar se quer fixar o app, tocar em **Fixar**. Ele pergunta de novo sempre que o app volta a abrir sem estar fixado (por exemplo, depois de reiniciar o tablet).
+
+Para a equipe sair do app: tocar 5 vezes seguidas na marca "PROCON-ES" no alto do hub e digitar o PIN do quiosque definido no registro. O app entra em modo manutenção e fica livre para sair pelo botão Início do Android; volta a fixar pelo botão "Voltar ao modo quiosque" ou sozinho após 2 minutos sem toque no app.

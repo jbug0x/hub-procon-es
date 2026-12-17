@@ -1,0 +1,17 @@
+// Módulo nativo local do quiosque (fixação de tela). Só Kotlin, sem C++: código nativo
+// com CMake estoura o limite de 260 caracteres de caminho do Windows (docs/ambiente.md).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'br.gov.es.procon'
+version = '0.1.0'
+
+android {
+  namespace "br.gov.es.procon.kiosk"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
