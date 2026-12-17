@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 4 — Painel web. Etapa 1 (base) feita; próxima: etapa 2 (login e menu por perfil).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
+**Fase 4 — Painel web. Etapas 1 (base) e 2 (login) feitas; próxima: etapa 3 (jogos e editor de perguntas).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
 
 ## Próximos passos
 
@@ -64,7 +64,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
   - Estatísticas: partidas por jogo (iniciadas, terminadas, abandonadas) por período, por tablet (com última sincronização), por dia (gráfico) e pontuações (média, recorde, apelidos salvos).
   - Visual feito direto no navegador, seguindo a identidade visual existente.
 - [x] Etapa 1: base do painel (`apps/admin`, React + Vite + React Router, cores e fontes de `@hub/ui` empacotadas), servido pela API em `/painel` com CSP só `'self'`
-- [ ] Login e perfis (admin, editor, observador)
+- [x] Etapa 2: login, sair, trocar a própria senha, aviso de sessão encerrada e menu por perfil (admin, editor, observador)
 - [ ] Jogos: criar, editar conteúdo, mudar estado
 - [ ] Moderação do ranking
 - [ ] Estatísticas de uso
@@ -137,3 +137,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Tablet: "Trocar endereço da API" no modo manutenção (testa `GET /devices/me` com o token e confere o `deviceId` antes de salvar; mantém registro, fila e ranking). Schema `deviceMeResponseSchema` no shared                                                                                                                                                                                  |
 | 2026-12-17 | Fase 3 concluída: quiz com 4 alternativas (A–D) e 40 perguntas reescritas; troca de endereço confere `/health` sem token antes de mandar o token (revisão LGPD sem bloqueantes); testado no tablet                                                                                                                                                                                            |
 | 2026-12-17 | Fase 4, etapa 1: `apps/admin` (React + Vite), API serve o painel em `/painel` (cache, CSP só do próprio servidor, aviso sem build); 4 testes no painel, 10 novos na API                                                                                                                                                                                                                       |
+| 2026-12-17 | Fase 4, etapa 2: login no painel, sessão por `/auth/me`, trocar senha, sair, menu por perfil; 8 testes no painel                                                                                                                                                                                                                                                                              |

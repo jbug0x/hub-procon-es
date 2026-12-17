@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
 import { App } from "./App";
+import { SessionProvider } from "./session";
 import "./styles.css";
 import { themeCss } from "./theme";
 
@@ -15,7 +16,9 @@ if (!root) throw new Error("Elemento #root não encontrado.");
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter basename="/painel">
-      <App />
+      <SessionProvider>
+        <App />
+      </SessionProvider>
     </BrowserRouter>
   </StrictMode>,
 );

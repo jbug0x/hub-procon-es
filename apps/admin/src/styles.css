@@ -190,3 +190,123 @@ a {
 .dot-offline {
   background: var(--cor-error);
 }
+
+/* Faixa: usuário e ações */
+.band-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.who {
+  font-size: 14px;
+}
+.band-link,
+.band-button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cor-on-primary);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: var(--raio-botao);
+  border: 1px solid var(--azul-300);
+  background: transparent;
+  cursor: pointer;
+}
+.band-link:hover,
+.band-button:hover {
+  background: var(--azul-700);
+}
+
+/* Login */
+.login {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 24px;
+}
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Formulários */
+.form {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.field-hint {
+  font-size: 13px;
+  color: var(--cor-text-muted);
+}
+.input {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--cor-border);
+  border-radius: var(--raio-botao);
+  background: var(--cor-card);
+  color: var(--cor-text);
+}
+.input:focus {
+  outline: 3px solid var(--azul-200);
+  border-color: var(--cor-primary);
+}
+.form-error {
+  min-height: 22px;
+  color: var(--cor-error);
+  font-weight: 600;
+}
+.form-error:empty {
+  min-height: 0;
+}
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--raio-botao);
+  background: var(--cor-primary-soft);
+  color: var(--cor-text);
+}
+.notice-success {
+  background: var(--cor-success-soft);
+}
+.small {
+  font-size: 13px;
+}
+
+/* Botões */
+.button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: var(--raio-botao);
+  border: none;
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.button-primary {
+  background: var(--cor-primary);
+  color: var(--cor-on-primary);
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--cor-primary-pressed);
+}

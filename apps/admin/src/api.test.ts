@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { api } from "./api";
+import { api, setUnauthorizedHandler } from "./api";
 
 const reply = (status: number, body: unknown) => async () =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -41,5 +41,16 @@ describe("api do painel", () => {
     expect(seen?.method).toBe("POST");
     expect(seen?.body).toBe('{"a":1}');
     expect(new Headers(seen?.headers).get("content-type")).toBe("application/json");
+  });
+
+  it("401 avisa que a sessão caiu, menos no próprio login", async () => {
+    let calls = 0;
+    setUnauthorizedHandler(() => calls++);
+    const denied = reply(401, { error: "nao_autenticado", message: "Entre." });
+    await api("/admin/users", schema, {}, denied);
+    await api("/auth/login", schema, { method: "POST", body: {} }, denied);
+    await api("/x", schema, {}, reply(403, { error: "sem_permissao", message: "Não" }));
+    setUnauthorizedHandler(null);
+    expect(calls).toBe(1);
   });
 });

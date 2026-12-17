@@ -1,6 +1,13 @@
 import { apiErrorSchema } from "@hub/shared";
 import type { z } from "zod";
 
+let onUnauthorized: (() => void) | null = null;
+
+/** Chamado quando a API responde 401 (sessão vencida ou derrubada): o painel volta ao login. */
+export function setUnauthorizedHandler(fn: (() => void) | null) {
+  onUnauthorized = fn;
+}
+
 export type ApiResult<T> =
   { ok: true; data: T } | { ok: false; status: number; error: string; message: string };
 
@@ -27,6 +34,7 @@ export async function api<S extends z.ZodType>(
   }
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
+    if (res.status === 401 && path !== "/auth/login") onUnauthorized?.();
     const err = apiErrorSchema.safeParse(json);
     return err.success
       ? { ok: false, status: res.status, ...err.data }

@@ -101,6 +101,12 @@ pnpm --filter @hub/api create-admin seu.usuario
 
 Rode esse comando **à mão**, nunca num script ou pipeline que grave a saída: a senha provisória ficaria registrada.
 
+Se alguém esqueceu a senha (inclusive o único admin), redefina no terminal do servidor. Gera uma senha provisória nova, mostrada uma vez, encerra as sessões abertas do usuário e fica na auditoria (mesmo cuidado: rodar à mão):
+
+```powershell
+pnpm --filter @hub/api reset-password seu.usuario
+```
+
 ### Gerar um código de registro de tablet pelo terminal
 
 Enquanto o painel não existe (ou se ele estiver fora do ar), um admin gera o código assim (vale 24 h, uma vez, e fica na auditoria):

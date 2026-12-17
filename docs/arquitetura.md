@@ -60,7 +60,9 @@ da última sincronização e guarda as pontuações numa fila local.
   - Qualquer caminho em `/painel/*` abre o `index.html` (as rotas são do navegador); arquivos com hash em `assets/` têm cache longo; `index.html` sem cache.
   - Cabeçalhos: `Content-Security-Policy` só com `'self'` (nada de CDN, fonte ou script de fora), `frame-ancestors 'none'`, `nosniff`, `no-referrer`. Valem só para o painel, não para as rotas da API.
   - Sem build, `/painel` responde 503 com a instrução.
-- Chamadas à API por `api()` (`apps/admin/src/api.ts`): mesma origem, resposta validada com o schema Zod de `@hub/shared`.
+- Chamadas à API por `api()` (`apps/admin/src/api.ts`): mesma origem, resposta validada com o schema Zod de `@hub/shared`. Um 401 fora do login devolve à tela de entrar com o aviso "Sua sessão terminou".
+- Sessão (`apps/admin/src/session.tsx`): ao abrir, `GET /auth/me` decide entre login e painel. O cookie é `httpOnly`; o painel nunca guarda token nem senha (nada em `localStorage`).
+- Menu por perfil (`apps/admin/src/menu.ts`), seguindo a tabela "Perfis do painel"; páginas só de admin nem são montadas para os outros perfis. Isso só esconde: a permissão de verdade é checada na API.
 
 ## Módulos de jogo
 
