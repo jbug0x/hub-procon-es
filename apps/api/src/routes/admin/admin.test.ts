@@ -223,3 +223,25 @@ describe("POST /admin/assets", () => {
     expect(existsSync(join(TEST_ASSETS_DIR, sha256("não sou imagem")))).toBe(false);
   });
 });
+
+describe("imagem no painel", () => {
+  it("quem está logado vê a imagem enviada; sem login, não", async () => {
+    const editor = await loginAs(app, db, "editor");
+    const body = multipartFile("capa.png", fakePng());
+    const up = await app.inject({
+      method: "POST",
+      url: "/admin/assets",
+      headers: { ...editor.headers, ...body.headers },
+      payload: body.payload,
+    });
+    const { sha256 } = assetSchema.parse(up.json());
+    const viewer = await loginAs(app, db, "viewer");
+    const res = await req("GET", `/admin/assets/${sha256}`, viewer.headers);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toBe("image/png");
+    expect((await req("GET", `/admin/assets/${sha256}`, {})).statusCode).toBe(401);
+    expect((await req("GET", `/admin/assets/${"0".repeat(64)}`, viewer.headers)).statusCode).toBe(
+      404,
+    );
+  });
+});

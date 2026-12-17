@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from "react-router";
 
 import { Header } from "./components/Header";
 import { Layout } from "./components/Layout";
+import { GamePage } from "./pages/GamePage";
+import { GamesPage } from "./pages/GamesPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -32,7 +34,8 @@ function SignedIn() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="jogos" element={<SoonPage title="Jogos" step={3} />} />
+        <Route path="jogos" element={<GamesPage />} />
+        <Route path="jogos/:id" element={<GamePage />} />
         <Route path="ranking" element={<SoonPage title="Ranking" step={4} />} />
         <Route path="estatisticas" element={<SoonPage title="Estatísticas" step={5} />} />
         {admin && (

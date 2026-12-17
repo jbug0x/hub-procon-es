@@ -1,4 +1,4 @@
-import { apiErrorSchema } from "@hub/shared";
+import { apiErrorSchema, assetSchema } from "@hub/shared";
 import type { z } from "zod";
 
 let onUnauthorized: (() => void) | null = null;
@@ -10,6 +10,26 @@ export function setUnauthorizedHandler(fn: (() => void) | null) {
 
 export type ApiResult<T> =
   { ok: true; data: T } | { ok: false; status: number; error: string; message: string };
+
+/** Envia uma imagem (capa) para `POST /admin/assets`, em multipart. */
+export async function uploadImage(
+  file: File,
+  doFetch: typeof fetch = fetch,
+): Promise<ApiResult<z.infer<typeof assetSchema>>> {
+  const form = new FormData();
+  form.append("file", file);
+  let res: Response;
+  try {
+    res = await doFetch("/admin/assets", {
+      method: "POST",
+      credentials: "same-origin",
+      body: form,
+    });
+  } catch {
+    return { ok: false, status: 0, error: "sem_rede", message: "A API não respondeu." };
+  }
+  return readResponse("/admin/assets", res, assetSchema);
+}
 
 /**
  * Chamada à API no mesmo endereço do painel (cookie de sessão vai junto sozinho).
@@ -32,6 +52,14 @@ export async function api<S extends z.ZodType>(
   } catch {
     return { ok: false, status: 0, error: "sem_rede", message: "A API não respondeu." };
   }
+  return readResponse(path, res, schema);
+}
+
+async function readResponse<S extends z.ZodType>(
+  path: string,
+  res: Response,
+  schema: S,
+): Promise<ApiResult<z.infer<S>>> {
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401 && path !== "/auth/login") onUnauthorized?.();

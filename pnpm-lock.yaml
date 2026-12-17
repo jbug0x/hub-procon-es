@@ -218,6 +218,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@hub/game-quiz':
+        specifier: workspace:*
+        version: link:../../packages/games/quiz
       '@hub/shared':
         specifier: workspace:*
         version: link:../../packages/shared

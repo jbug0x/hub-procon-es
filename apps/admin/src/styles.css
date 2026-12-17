@@ -310,3 +310,388 @@ a {
 .button-primary:hover:not(:disabled) {
   background: var(--cor-primary-pressed);
 }
+
+/* Cabeçalho de página e seções */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.page-actions,
+.form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.form-actions {
+  justify-content: flex-end;
+}
+.section-title {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--cor-text-title);
+}
+.back {
+  font-weight: 700;
+  text-decoration: none;
+}
+.block {
+  display: block;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.warn {
+  color: var(--erro-700);
+  font-weight: 600;
+}
+.notice-warn {
+  background: var(--dourado-50);
+  border: 1px solid var(--dourado-300);
+}
+
+/* Botões extras: o secundário é o `.button` sem `.button-primary` */
+.button:not(.button-primary) {
+  background: var(--cor-card);
+  color: var(--cor-text);
+  border: 1px solid var(--cor-border);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.button:not(.button-primary):hover:not(:disabled) {
+  background: var(--cor-primary-soft);
+}
+.button-small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.button.button-danger {
+  color: var(--cor-error);
+}
+label.button {
+  cursor: pointer;
+}
+
+/* Tabela de jogos */
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  text-align: left;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--cor-text-muted);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cor-border);
+}
+.table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cor-border);
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: none;
+}
+.table .num {
+  text-align: right;
+}
+.game-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--cor-text);
+  text-decoration: none;
+}
+.game-link:hover strong {
+  color: var(--cor-primary);
+  text-decoration: underline;
+}
+.cover {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--raio-card);
+  object-fit: cover;
+  background: var(--cor-primary-soft);
+}
+.cover-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--cor-primary);
+}
+
+/* Etiquetas de público e estado */
+.tag,
+.game-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tag-todos,
+.tag-adultos {
+  background: var(--azul-50);
+  color: var(--azul-700);
+}
+.tag-criancas {
+  background: var(--dourado-50);
+  color: var(--dourado-700);
+}
+.tag-idosos {
+  background: var(--petroleo-50);
+  color: var(--petroleo-700);
+}
+.game-status-active {
+  background: var(--cor-success-soft);
+  color: var(--sucesso-700);
+}
+.game-status-blocked {
+  background: var(--neutro-100);
+  color: var(--neutro-700);
+}
+.game-status-hidden {
+  background: var(--dourado-50);
+  color: var(--dourado-700);
+}
+.game-status-archived {
+  background: var(--neutro-100);
+  color: var(--neutro-600);
+}
+
+/* Ficha do jogo */
+.game-form {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.game-form-cover {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.game-form-cover .cover {
+  width: 160px;
+  height: 160px;
+  font-size: 56px;
+}
+.game-form-fields {
+  flex: 1;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.input:disabled {
+  background: var(--cor-background);
+  color: var(--cor-text-muted);
+}
+textarea.input {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+/* Editor do quiz (@hub/game-quiz/admin) */
+.quiz-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.quiz-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.quiz-search {
+  flex: 1;
+  min-width: 240px;
+}
+/* Lista compacta: uma linha por pergunta; a aberta mostra a pergunta completa. */
+.quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.quiz-list > li + li {
+  border-top: 1px solid var(--cor-border);
+}
+.quiz-row-open {
+  background: var(--cor-background);
+}
+.quiz-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--cor-text);
+  text-align: left;
+  cursor: pointer;
+}
+.quiz-row:hover {
+  background: var(--cor-primary-soft);
+}
+.quiz-row .quiz-number {
+  min-width: 32px;
+  font-weight: 800;
+  text-align: right;
+}
+.quiz-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quiz-row-chevron {
+  color: var(--cor-text-muted);
+}
+.quiz-letter.quiz-letter-correct {
+  background: var(--cor-success);
+  color: var(--cor-on-success);
+}
+.quiz-row-open > .quiz-view {
+  padding: 4px 20px 20px 66px;
+}
+.quiz-row-open > .quiz-form {
+  margin: 12px;
+}
+.quiz-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+/* Enunciado e botões na mesma linha; as alternativas usam a largura toda. */
+.quiz-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.quiz-view {
+  flex: 1;
+  min-width: 0;
+}
+.quiz-question {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.quiz-number {
+  color: var(--cor-primary);
+}
+.quiz-options {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+}
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--raio-botao);
+  border: 1px solid var(--cor-border);
+}
+.quiz-option-correct {
+  background: var(--cor-success-soft);
+  border-color: var(--cor-success);
+  font-weight: 700;
+}
+.quiz-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cor-primary-soft);
+  color: var(--cor-primary);
+  font-weight: 800;
+  font-size: 13px;
+}
+.quiz-option-correct .quiz-letter {
+  background: var(--cor-success);
+  color: var(--cor-on-success);
+}
+.quiz-explanation {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cor-text-muted);
+}
+.quiz-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.quiz-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.quiz-fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+}
+.quiz-option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quiz-option-row .input {
+  flex: 1;
+}
+.quiz-correct {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.quiz-correct input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cor-success);
+}

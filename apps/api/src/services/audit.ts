@@ -1,5 +1,5 @@
 import type { Database } from "../db/client";
-import type { Transaction } from "../db/content-version";
+import { nextContentVersion, type Transaction } from "../db/content-version";
 import { auditLog } from "../db/schema";
 
 export interface AuditEntryInput {
@@ -41,4 +41,16 @@ export async function withAudit<T>(
     if (recorded === 0) throw new Error("Escrita do painel sem registro de auditoria.");
     return result;
   });
+}
+
+/**
+ * Escrita do painel que o tablet precisa ver (jogo, conteúdo, capa): auditoria e versão
+ * de conteúdo na mesma transação. Grave `version` em cada linha alterada.
+ */
+export async function withAuditedContent<T>(
+  db: Database,
+  userId: string,
+  write: (tx: Transaction, audit: AuditRecorder, version: number) => Promise<T>,
+): Promise<T> {
+  return withAudit(db, userId, async (tx, audit) => write(tx, audit, await nextContentVersion(tx)));
 }

@@ -207,17 +207,23 @@ O editor publica direto, sem aprovação. Permissões são checadas **na API**; 
 - Nunca registram corpo de requisição, senha, token, cookie ou código. Erros de banco vão para o log sem os valores da consulta.
 - Registram o IP de cada requisição (decisão de 2026-12-15), útil para investigar abuso. Os logs devem ter retenção curta no servidor da Prodest.
 
-### Rotas do painel já existentes (Fase 1)
+### Rotas do painel
 
-| Rota                                                                                       | Perfis        |
-| ------------------------------------------------------------------------------------------ | ------------- |
-| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/password`             | todos         |
-| `GET/POST /admin/users`, `PATCH /admin/users/:id`                                          | admin         |
-| `GET /admin/devices`, `POST /admin/devices/registration-codes`, `PATCH /admin/devices/:id` | admin         |
-| `GET /admin/audit`                                                                         | admin         |
-| `POST /admin/assets` (PNG, JPEG ou WebP até 5 MB, formato conferido pelo conteúdo)         | admin, editor |
+| Rota                                                                                                                                           | Perfis        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/password`                                                                 | todos         |
+| `GET/POST /admin/users`, `PATCH /admin/users/:id`                                                                                              | admin         |
+| `GET /admin/devices`, `POST /admin/devices/registration-codes`, `PATCH /admin/devices/:id`                                                     | admin         |
+| `GET /admin/audit`                                                                                                                             | admin         |
+| `POST /admin/assets` (PNG, JPEG ou WebP até 5 MB, formato conferido pelo conteúdo)                                                             | admin, editor |
+| `GET /admin/assets/:sha256` (imagem para o painel)                                                                                             | todos         |
+| `GET /admin/game-types`, `GET /admin/games` (`?archived=true` para os arquivados), `GET /admin/games/:id`                                      | todos         |
+| `POST /admin/games` (nasce oculto)                                                                                                             | admin         |
+| `PATCH /admin/games/:id`: título, descrição, público, capa                                                                                     | admin, editor |
+| `PATCH /admin/games/:id`: `status` e `sortOrder`                                                                                               | admin         |
+| `POST /admin/games/:id/content`, `PUT .../content/:itemId`, `POST .../content/:itemId/archive` (conteúdo validado pelo schema do tipo do jogo) | admin, editor |
 
-Jogos, conteúdo, moderação do ranking e estatísticas entram na Fase 4, junto com as telas.
+Moderação do ranking e estatísticas entram nas próximas etapas da Fase 4.
 
 ## Estados de um jogo
 

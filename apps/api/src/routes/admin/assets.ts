@@ -1,10 +1,15 @@
-import { ASSET_MAX_BYTES, assetSchema, type Asset } from "@hub/shared";
+import { createReadStream } from "node:fs";
+import { access } from "node:fs/promises";
+import { join } from "node:path";
+
+import { ASSET_MAX_BYTES, assetSchema, type Asset, sha256Schema } from "@hub/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { z } from "zod";
 
 import { assets } from "../../db/schema";
 import { HttpError } from "../../errors";
-import { currentUser, requireUser } from "../../plugins/user-auth";
+import { ANY_ROLE, currentUser, requireUser } from "../../plugins/user-auth";
 import { withAudit } from "../../services/audit";
 import { cleanFilename, detectImageMime, sha256Hex, storeAssetFile } from "../../services/assets";
 
@@ -77,6 +82,32 @@ export function adminAssetRoutes(assetsDir: string): FastifyPluginAsyncZod {
           return view;
         });
         return reply.status(201).send(created);
+      },
+    );
+
+    /** Imagem para o painel (capa na lista de jogos): mesma regra da rota do tablet. */
+    app.get(
+      "/admin/assets/:sha256",
+      {
+        preHandler: requireUser(...ANY_ROLE),
+        schema: { params: z.object({ sha256: sha256Schema }) },
+      },
+      async (request, reply) => {
+        const { sha256 } = request.params;
+        const [asset] = await app.db.select().from(assets).where(eq(assets.sha256, sha256));
+        const path = join(assetsDir, sha256);
+        const exists = asset
+          ? await access(path).then(
+              () => true,
+              () => false,
+            )
+          : false;
+        if (!asset || !exists)
+          throw new HttpError(404, "imagem_nao_encontrada", "Imagem não encontrada.");
+        return reply
+          .header("content-type", asset.mime)
+          .header("cache-control", "private, max-age=31536000, immutable")
+          .send(createReadStream(path));
       },
     );
   };

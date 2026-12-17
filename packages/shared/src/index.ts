@@ -12,3 +12,4 @@ export * from "./schemas/devices";
 export * from "./schemas/ranking";
 export * from "./schemas/sync";
 export * from "./schemas/admin";
+export * from "./schemas/admin-games";

@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 4 — Painel web. Etapas 1 (base) e 2 (login) feitas; próxima: etapa 3 (jogos e editor de perguntas).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
+**Fase 4 — Painel web. Etapas 1 (base), 2 (login) e 3 (jogos e perguntas) feitas; próxima: etapa 4 (moderação do ranking, precisa de ADR).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
 
 ## Próximos passos
 
@@ -65,6 +65,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
   - Visual feito direto no navegador, seguindo a identidade visual existente.
 - [x] Etapa 1: base do painel (`apps/admin`, React + Vite + React Router, cores e fontes de `@hub/ui` empacotadas), servido pela API em `/painel` com CSP só `'self'`
 - [x] Etapa 2: login, sair, trocar a própria senha, aviso de sessão encerrada e menu por perfil (admin, editor, observador)
+- [x] Etapa 3: lista de jogos (com arquivados à parte), criar jogo (só admin, nasce oculto), ficha com título, descrição, público, capa e estado (estado só admin); editor de perguntas do `@hub/game-quiz/admin` (4 alternativas, a certa, explicação, lista compacta com busca e 25 por página, pré-visualização e arquivar; sem reordenar, porque o tablet sorteia as perguntas). Toda escrita gera versão de conteúdo e auditoria na mesma transação
 - [ ] Jogos: criar, editar conteúdo, mudar estado
 - [ ] Moderação do ranking
 - [ ] Estatísticas de uso
@@ -139,3 +140,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Fase 4, etapa 1: `apps/admin` (React + Vite), API serve o painel em `/painel` (cache, CSP só do próprio servidor, aviso sem build); 4 testes no painel, 10 novos na API                                                                                                                                                                                                                       |
 | 2026-12-17 | Fase 4, etapa 2: login no painel, sessão por `/auth/me`, trocar senha, sair, menu por perfil; 8 testes no painel                                                                                                                                                                                                                                                                              |
 | 2026-12-17 | `pnpm dev` sobe o ambiente inteiro (Docker, Postgres, migrations, túnel do adb, API com recarga e painel)                                                                                                                                                                                                                                                                                     |
+| 2026-12-17 | Fase 4, etapa 3: rotas `/admin/games*` (listar, ficha, criar, alterar, perguntas: criar, editar, arquivar) validadas pelo schema do tipo de jogo, `withAuditedContent` (auditoria + versão numa transação), `/admin/assets/:sha256` para o painel; editor do quiz em `@hub/game-quiz/admin`; páginas Jogos e ficha do jogo; 14 testes novos na API, 11 no quiz                                |

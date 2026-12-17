@@ -22,7 +22,14 @@ export async function withContentVersion<T>(
   return db.transaction(async (tx) => write(tx, await bump(tx)));
 }
 
-/** Só dentro de transação: chamado solto, a versão seria publicada antes dos dados. */
+/**
+ * Próxima versão do conteúdo, dentro de uma transação já aberta (ex.: a de `withAudit`).
+ * Só dentro de transação: chamado solto, a versão seria publicada antes dos dados.
+ */
+export async function nextContentVersion(tx: Transaction): Promise<number> {
+  return bump(tx);
+}
+
 async function bump(tx: Transaction): Promise<number> {
   const [row] = await tx
     .insert(contentVersion)
