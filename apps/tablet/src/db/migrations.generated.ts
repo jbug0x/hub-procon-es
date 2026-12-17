@@ -30,4 +30,11 @@ export const MIGRATIONS: readonly { tag: string; statements: readonly string[] }
       "-- Campo novo de conteúdo: zera a versão local para o tablet baixar tudo de novo na\n-- próxima sincronização (senão os jogos antigos ficariam sem o público).\nUPDATE `meta` SET `value` = '0' WHERE `key` = 'contentVersion';",
     ],
   },
+  {
+    tag: "0003_moderacao_do_ranking",
+    statements: [
+      "ALTER TABLE `scores` ADD `hidden_at` text;",
+      "-- Moderação do ranking (ADR 0010): zera a versão local para o tablet receber de novo todas\n-- as moderações das pontuações dele. Um APK antigo pode ter sincronizado depois de uma\n-- pontuação ser ocultada e descartado o aviso (campo que ele não conhecia).\nUPDATE `meta` SET `value` = '0' WHERE `key` = 'contentVersion';",
+    ],
+  },
 ];

@@ -7,7 +7,7 @@ import { scores } from "./schema";
 /**
  * Ranking "Este tablet": pontuações feitas neste aparelho, com ou sem rede.
  * Mesma ordem da API: mais pontos primeiro; empate, quem fez antes fica na frente.
- * Recusadas pela API (apelido bloqueado etc.) ficam de fora.
+ * Recusadas pela API (apelido bloqueado etc.) e ocultadas no painel ficam de fora.
  * `pending`: ainda na fila (a tela mostra "aguardando envio").
  */
 export type LocalRankingEntry = RankingEntry & { pending: boolean };
@@ -25,7 +25,7 @@ export async function localRanking(
       syncedAt: scores.syncedAt,
     })
     .from(scores)
-    .where(and(eq(scores.gameId, gameId), isNull(scores.rejectedReason)))
+    .where(and(eq(scores.gameId, gameId), isNull(scores.rejectedReason), isNull(scores.hiddenAt)))
     .orderBy(desc(scores.points), asc(scores.playedAt), asc(scores.id))
     .limit(limit);
   return rows.map(({ syncedAt, ...r }, i) => ({
@@ -44,7 +44,12 @@ export async function localPositionFor(db: LocalDb, gameId: string, points: numb
     .select({ ahead: count() })
     .from(scores)
     .where(
-      and(eq(scores.gameId, gameId), isNull(scores.rejectedReason), gte(scores.points, points)),
+      and(
+        eq(scores.gameId, gameId),
+        isNull(scores.rejectedReason),
+        isNull(scores.hiddenAt),
+        gte(scores.points, points),
+      ),
     );
   return (row?.ahead ?? 0) + 1;
 }

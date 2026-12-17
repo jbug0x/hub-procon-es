@@ -6,6 +6,7 @@ import { Layout } from "./components/Layout";
 import { GamePage } from "./pages/GamePage";
 import { GamesPage } from "./pages/GamesPage";
 import { HomePage } from "./pages/HomePage";
+import { RankingPage } from "./pages/RankingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PasswordPage } from "./pages/PasswordPage";
@@ -36,7 +37,7 @@ function SignedIn() {
         <Route index element={<HomePage />} />
         <Route path="jogos" element={<GamesPage />} />
         <Route path="jogos/:id" element={<GamePage />} />
-        <Route path="ranking" element={<SoonPage title="Ranking" step={4} />} />
+        <Route path="ranking" element={<RankingPage />} />
         <Route path="estatisticas" element={<SoonPage title="Estatísticas" step={5} />} />
         {admin && (
           <>

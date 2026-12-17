@@ -101,6 +101,7 @@ Os tipos disponíveis são registrados num registro central (no tablet e no pain
 ## Ranking
 
 - **Eterno:** não zera por período. Entradas só saem por moderação manual (ocultadas, não apagadas).
+- **Moderação (ADR 0010):** admin e editor ocultam ou reexibem pela página Ranking do painel. A pontuação sai do "Geral" na hora e, na próxima sincronização, do "Este tablet" do aparelho que a gravou (`moderation` em `/sync/content`, só com as pontuações daquele tablet).
 - Duas abas no tablet:
   - **Este tablet:** pontuações feitas no aparelho. Sempre disponível.
   - **Geral:** todos os tablets, consultado ao vivo na API. Fora da rede do Procon mostra uma mensagem dizendo que o ranking geral só está disponível na rede do Procon-ES.
@@ -137,14 +138,14 @@ Nenhuma tabela guarda dado pessoal de jogador. `users` guarda apenas os servidor
 
 ## Sincronização
 
-| Rota                               | Direção      | O quê                                                                              |
-| ---------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
-| `GET /health`                      | tablet → API | Detecta se está na rede do Procon                                                  |
-| `GET /sync/content?since=<versão>` | API → tablet | Jogos, estados, conteúdo alterado e manifesto de imagens                           |
-| `GET /assets/:sha256`              | API → tablet | Download de imagem (cache por hash)                                                |
-| `POST /sync/scores`                | tablet → API | Lote de pontuações; `id` é o UUID do tablet, inserção com `ON CONFLICT DO NOTHING` |
-| `POST /sync/events`                | tablet → API | Lote de eventos de uso, mesma lógica                                               |
-| `GET /ranking/:gameId`             | tablet → API | Ranking geral ao vivo                                                              |
+| Rota                               | Direção      | O quê                                                                                                 |
+| ---------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
+| `GET /health`                      | tablet → API | Detecta se está na rede do Procon                                                                     |
+| `GET /sync/content?since=<versão>` | API → tablet | Jogos, estados, conteúdo alterado, manifesto de imagens e pontuações deste tablet moderadas no painel |
+| `GET /assets/:sha256`              | API → tablet | Download de imagem (cache por hash)                                                                   |
+| `POST /sync/scores`                | tablet → API | Lote de pontuações; `id` é o UUID do tablet, inserção com `ON CONFLICT DO NOTHING`                    |
+| `POST /sync/events`                | tablet → API | Lote de eventos de uso, mesma lógica                                                                  |
+| `GET /ranking/:gameId`             | tablet → API | Ranking geral ao vivo                                                                                 |
 
 Os lotes são validados item a item. A API responde `accepted` (gravados, inclusive reenvios) e `rejected` (com motivo: dados inválidos, apelido bloqueado, jogo inexistente). O tablet tira os dois da fila; o que não veio em nenhuma das listas fica para a próxima vez ([ADR 0008](decisoes/0008-autenticacao-imagens-e-sincronizacao.md)).
 
@@ -222,8 +223,10 @@ O editor publica direto, sem aprovação. Permissões são checadas **na API**; 
 | `PATCH /admin/games/:id`: título, descrição, público, capa                                                                                     | admin, editor |
 | `PATCH /admin/games/:id`: `status` e `sortOrder`                                                                                               | admin         |
 | `POST /admin/games/:id/content`, `PUT .../content/:itemId`, `POST .../content/:itemId/archive` (conteúdo validado pelo schema do tipo do jogo) | admin, editor |
+| `GET /admin/games/:id/scores` (`?hidden=true` para as ocultadas)                                                                               | todos         |
+| `POST /admin/scores/:id/hide`, `POST /admin/scores/:id/unhide` (ADR 0010)                                                                      | admin, editor |
 
-Moderação do ranking e estatísticas entram nas próximas etapas da Fase 4.
+Estatísticas entram na etapa 5 da Fase 4.
 
 ## Estados de um jogo
 

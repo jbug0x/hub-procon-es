@@ -57,6 +57,10 @@ export const syncAssetSchema = z.object({
 });
 export type SyncAsset = z.infer<typeof syncAssetSchema>;
 
+/** Estado de moderação de uma pontuação feita pelo tablet que recebe a resposta. */
+export const syncModerationSchema = z.object({ scoreId: idSchema, hidden: z.boolean() });
+export type SyncModeration = z.infer<typeof syncModerationSchema>;
+
 /**
  * Tudo o que mudou depois de `since`. O tablet guarda `version` e manda de volta na
  * próxima sincronização. Jogos ocultos ou arquivados vêm com o estado, para sumirem do hub.
@@ -72,5 +76,10 @@ export const syncContentResponseSchema = z.object({
   games: z.array(syncGameSchema),
   content: z.array(syncContentItemSchema),
   assets: z.array(syncAssetSchema),
+  /**
+   * Pontuações DESTE tablet ocultadas ou reexibidas no painel depois de `since` (ADR 0010).
+   * Opcional: API antiga não manda e o tablet entende como lista vazia.
+   */
+  moderation: z.array(syncModerationSchema).default([]),
 });
 export type SyncContentResponse = z.infer<typeof syncContentResponseSchema>;

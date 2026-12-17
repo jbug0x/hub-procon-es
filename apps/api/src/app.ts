@@ -20,6 +20,7 @@ import { adminAssetRoutes } from "./routes/admin/assets";
 import { adminAuditRoutes } from "./routes/admin/audit";
 import { adminDeviceRoutes } from "./routes/admin/devices";
 import { adminGameRoutes } from "./routes/admin/games";
+import { adminScoreRoutes } from "./routes/admin/scores";
 import { adminUserRoutes } from "./routes/admin/users";
 import { assetRoutes } from "./routes/assets";
 import { authRoutes } from "./routes/auth";
@@ -102,6 +103,7 @@ export function buildApp({ config, db, logStream }: AppDeps) {
   app.register(adminDeviceRoutes);
   app.register(adminAuditRoutes);
   app.register(adminGameRoutes);
+  app.register(adminScoreRoutes);
   app.register(adminAssetRoutes(config.ASSETS_DIR));
   app.register(panelRoutes(config.ADMIN_DIR));
   return app;

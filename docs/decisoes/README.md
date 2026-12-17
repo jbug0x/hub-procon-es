@@ -17,3 +17,4 @@ Cada arquivo registra uma decisão de arquitetura: contexto, decisão e consequ�
 | [0007](0007-identidade-visual-do-site.md)            | Identidade visual baseada no site institucional                | Aceita |
 | [0008](0008-autenticacao-imagens-e-sincronizacao.md) | Sessão do painel, imagens em disco e detalhes da sincronização | Aceita |
 | [0009](0009-app-do-tablet.md)                        | App do tablet: Expo SDK 58, quiosque por fixação de tela e PIN | Aceita |
+| [0010](0010-moderacao-do-ranking.md)                 | Moderação do ranking chega ao tablet pela sincronização        | Aceita |

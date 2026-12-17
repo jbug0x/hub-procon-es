@@ -1,0 +1,2 @@
+ALTER TABLE "scores" ADD COLUMN "moderation_version" integer;--> statement-breakpoint
+CREATE INDEX "scores_moderation_idx" ON "scores" USING btree ("device_id","moderation_version") WHERE "scores"."moderation_version" is not null;

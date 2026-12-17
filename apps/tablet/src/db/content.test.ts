@@ -1,7 +1,7 @@
 import type { SyncContentResponse, SyncGame } from "@hub/shared";
 import { describe, expect, it } from "vitest";
 
-import { createTestStore } from "../test/local-db";
+import { createTestStore, testDeps } from "../test/local-db";
 import {
   applyContent,
   contentOf,
@@ -12,6 +12,8 @@ import {
   visibleGames,
 } from "./content";
 import { contentVersion } from "./meta";
+import { recordScore } from "./queue";
+import { localPositionFor, localRanking } from "./ranking";
 
 const SHA = (c: string) => c.repeat(64);
 const game = (id: string, over: Partial<SyncGame> = {}): SyncGame => ({
@@ -39,6 +41,7 @@ const response = (over: Partial<SyncContentResponse>): SyncContentResponse => ({
   games: [],
   content: [],
   assets: [],
+  moderation: [],
   ...over,
 });
 
@@ -173,5 +176,62 @@ describe("applyContent", () => {
     );
     await markAssetDownloaded(store, SHA("b"), new Date());
     expect([...(await downloadedAssets(store.db))]).toEqual([SHA("b")]);
+  });
+});
+
+describe("moderação do ranking local (ADR 0010)", () => {
+  async function withScores() {
+    const store = await createTestStore();
+    const deps = testDeps();
+    const ids: string[] = [];
+    for (const [nickname, points] of [
+      ["ANA", 9],
+      ["BOBO", 7],
+      ["CAU", 5],
+    ] as const) {
+      const r = await recordScore(store, { gameId: G1, nickname, points }, deps);
+      if (!r.ok) throw new Error("falha ao gravar");
+      ids.push(r.score.id);
+    }
+    const names = async () => (await localRanking(store.db, G1)).map((e) => e.nickname);
+    return { store, ids, names };
+  }
+
+  it("ocultada no painel sai do ranking e da posição prevista; reexibida volta", async () => {
+    const { store, ids, names } = await withScores();
+    const [, bobo] = ids;
+    await applyContent(
+      store,
+      response({ version: 2, moderation: [{ scoreId: bobo!, hidden: true }] }),
+    );
+    expect(await names()).toEqual(["ANA", "CAU"]);
+    expect(await localPositionFor(store.db, G1, 6)).toBe(2);
+    expect(await contentVersion(store.db)).toBe(2);
+
+    await applyContent(
+      store,
+      response({ version: 3, moderation: [{ scoreId: bobo!, hidden: false }] }),
+    );
+    expect(await names()).toEqual(["ANA", "BOBO", "CAU"]);
+  });
+
+  it("pontuação desconhecida na lista é ignorada", async () => {
+    const { store, names } = await withScores();
+    await applyContent(
+      store,
+      response({ moderation: [{ scoreId: "cccccccc-0000-4000-8000-000000000009", hidden: true }] }),
+    );
+    expect(await names()).toEqual(["ANA", "BOBO", "CAU"]);
+  });
+
+  it("no reset, vale só a lista nova: o que não veio volta ao ranking", async () => {
+    const { store, ids, names } = await withScores();
+    const [ana, bobo] = ids;
+    await applyContent(store, response({ moderation: [{ scoreId: bobo!, hidden: true }] }));
+    await applyContent(
+      store,
+      response({ version: 1, reset: true, moderation: [{ scoreId: ana!, hidden: true }] }),
+    );
+    expect(await names()).toEqual(["BOBO", "CAU"]);
   });
 });

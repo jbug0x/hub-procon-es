@@ -22,6 +22,13 @@
       "when": 1797444368480,
       "tag": "0002_publico_do_jogo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797523569969,
+      "tag": "0003_moderacao_do_ranking",
+      "breakpoints": true
     }
   ]
 }

@@ -9,13 +9,14 @@ import { asc, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-or
 
 import type { LocalDb, Store } from "./client";
 import { setMeta } from "./meta";
-import { assets, gameContent, games } from "./schema";
+import { assets, gameContent, games, scores } from "./schema";
 
 /**
  * Aplica o que veio de `GET /sync/content` numa transação só: ou tudo, ou nada.
  * - `reset`: a API mandou tudo e o local é substituído (não mesclado).
  * - Conteúdo arquivado é apagado daqui (o banco local é só cache; a API guarda tudo).
  * - O manifesto de imagens vem completo: o que saiu dele sai daqui também.
+ * - Pontuações deste tablet ocultadas no painel saem do ranking local (`moderation`).
  * - A versão do conteúdo é gravada junto, para nunca pular uma mudança.
  */
 export async function applyContent(store: Store, response: SyncContentResponse): Promise<void> {
@@ -66,6 +67,19 @@ export async function applyContent(store: Store, response: SyncContentResponse):
         .insert(assets)
         .values({ sha256: a.sha256, mime: a.mime, size: a.size })
         .onConflictDoUpdate({ target: assets.sha256, set: { mime: a.mime, size: a.size } });
+    }
+
+    // Moderação do ranking (ADR 0010): só pontuações deste tablet. No reset, a lista vem
+    // completa; então limpa as marcações antes, para nada ficar oculto por engano.
+    if (response.reset) {
+      await db.update(scores).set({ hiddenAt: null }).where(isNotNull(scores.hiddenAt));
+    }
+    const now = new Date().toISOString();
+    for (const m of response.moderation) {
+      await db
+        .update(scores)
+        .set({ hiddenAt: m.hidden ? now : null })
+        .where(eq(scores.id, m.scoreId));
     }
 
     await setMeta(db, "contentVersion", String(response.version));

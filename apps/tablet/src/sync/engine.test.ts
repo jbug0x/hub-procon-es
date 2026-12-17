@@ -19,6 +19,7 @@ const IMAGE_SHA = sha(IMAGE);
 const content: SyncContentResponse = {
   version: 3,
   reset: false,
+  moderation: [],
   games: [
     {
       id: GAME,

@@ -6,7 +6,7 @@ import {
   type SyncBatchResponse,
   type SyncContentResponse,
 } from "@hub/shared";
-import { eq, gt, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 
 import type { Database } from "../db/client";
 import { currentContentVersion } from "../db/content-version";
@@ -210,6 +210,7 @@ export async function receiveEvents(
  * Tudo o que mudou depois de `since`. Lê numa transação REPEATABLE READ: a versão e os
  * dados vêm do mesmo instante, então o tablet não pula nenhuma alteração.
  * Jogos ocultos/arquivados também vêm (com o estado), para o tablet tirá-los do hub.
+ * Pontuações deste tablet ocultadas ou reexibidas no painel vêm em `moderation`.
  * Se o tablet está à frente do servidor (backup restaurado, outro ambiente), manda tudo
  * com `reset: true`.
  */
@@ -256,7 +257,12 @@ export async function contentSince(
       const assetRows = await tx
         .select({ sha256: assets.sha256, mime: assets.mime, size: assets.size })
         .from(assets);
-      return { version, reset, gameRows, contentRows, assetRows };
+      // Moderação (ADR 0010): só as pontuações DESTE tablet, mudadas depois de `since`.
+      const moderationRows = await tx
+        .select({ scoreId: scores.id, hiddenAt: scores.hiddenAt })
+        .from(scores)
+        .where(and(eq(scores.deviceId, deviceId), gt(scores.moderationVersion, since)));
+      return { version, reset, gameRows, contentRows, assetRows, moderationRows };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
@@ -271,5 +277,9 @@ export async function contentSince(
       archived: archivedAt !== null,
     })),
     assets: result.assetRows,
+    moderation: result.moderationRows.map((m) => ({
+      scoreId: m.scoreId,
+      hidden: m.hiddenAt !== null,
+    })),
   };
 }

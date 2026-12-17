@@ -76,3 +76,24 @@ export type UpdateGameRequest = z.infer<typeof updateGameRequestSchema>;
 
 /** Criar ou trocar um item de conteúdo. `data` é validado pelo schema do tipo do jogo. */
 export const contentItemRequestSchema = z.object({ data: z.unknown() });
+
+// ───────────── Moderação do ranking (ADR 0010) ─────────────
+
+export const adminScoreSchema = z.object({
+  id: idSchema,
+  nickname: z.string(),
+  points: z.int(),
+  playedAt: dateTimeSchema,
+  /** Nome do tablet que gravou (nome do aparelho no painel, não de pessoa). */
+  deviceName: z.string(),
+  hiddenAt: dateTimeSchema.nullable(),
+  /** Usuário do painel que ocultou. */
+  hiddenBy: z.string().nullable(),
+});
+export type AdminScore = z.infer<typeof adminScoreSchema>;
+
+export const adminScoresQuerySchema = z.object({
+  /** `false`: ranking como os tablets veem; `true`: só as ocultadas. */
+  hidden: z.enum(["true", "false"]).default("false"),
+  limit: z.coerce.number().int().min(1).max(200).default(100),
+});

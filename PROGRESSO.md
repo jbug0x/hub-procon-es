@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 4 — Painel web. Etapas 1 (base), 2 (login) e 3 (jogos e perguntas) feitas; próxima: etapa 4 (moderação do ranking, precisa de ADR).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
+**Fase 4 — Painel web. Etapas 1 (base), 2 (login), 3 (jogos e perguntas) e 4 (moderação do ranking) feitas; próxima: etapa 5 (estatísticas).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
 
 ## Próximos passos
 
@@ -66,6 +66,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 - [x] Etapa 1: base do painel (`apps/admin`, React + Vite + React Router, cores e fontes de `@hub/ui` empacotadas), servido pela API em `/painel` com CSP só `'self'`
 - [x] Etapa 2: login, sair, trocar a própria senha, aviso de sessão encerrada e menu por perfil (admin, editor, observador)
 - [x] Etapa 3: lista de jogos (com arquivados à parte), criar jogo (só admin, nasce oculto), ficha com título, descrição, público, capa e estado (estado só admin); editor de perguntas do `@hub/game-quiz/admin` (4 alternativas, a certa, explicação, lista compacta com busca e 25 por página, pré-visualização e arquivar; sem reordenar, porque o tablet sorteia as perguntas). Toda escrita gera versão de conteúdo e auditoria na mesma transação
+- [x] Etapa 4: página Ranking (por jogo, abas "No ranking" e "Ocultadas", com o tablet que gravou), ocultar com confirmação e reexibir (admin e editor); a sincronização avisa o tablet dono e a pontuação sai do ranking "Este tablet" (ADR 0010)
 - [ ] Jogos: criar, editar conteúdo, mudar estado
 - [ ] Moderação do ranking
 - [ ] Estatísticas de uso
@@ -98,7 +99,6 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 - Keystore definitivo do APK (hoje assinado com a chave de depuração). Guardar fora do git, com cópia segura.
 - Logo oficial do Procon-ES para o ícone do app e a abertura (hoje ícones padrão do Expo).
 - Preparar cada tablet: senha de bloqueio de tela e "pedir senha antes de liberar" a fixação (ADR 0009).
-- **Moderação chegar ao ranking "Este tablet" (antes da fase 4, precisa de ADR):** entrada ocultada no painel some do "Geral", mas continua no pódio local do tablet que a gravou. Ideia do revisor-sync: a sincronização manda os IDs de pontuações deste tablet ocultadas e o tablet as tira do ranking local.
 - Bloqueio de tentativas do PIN do quiosque só vale enquanto o app está aberto (reiniciar zera). Baixo risco com a tela fixada; se quiser mais forte, guardar o bloqueio no SQLite.
 - Lista de bloqueio de palavrões: versão **provisória** em `packages/shared/src/nickname/blocklist.ts`, precisa de revisão do Procon-ES.
 - Texto final da mensagem do ranking geral offline.
@@ -143,3 +143,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Fase 4, etapa 3: rotas `/admin/games*` (listar, ficha, criar, alterar, perguntas: criar, editar, arquivar) validadas pelo schema do tipo de jogo, `withAuditedContent` (auditoria + versão numa transação), `/admin/assets/:sha256` para o painel; editor do quiz em `@hub/game-quiz/admin`; páginas Jogos e ficha do jogo; 14 testes novos na API, 11 no quiz                                |
 | 2026-12-17 | Mais 20 perguntas de exemplo por quiz (30 em cada, 120 no total), com a resposta certa distribuída por igual entre A–D; carregadas no banco local com `sample-games --atualizar`                                                                                                                                                                                                              |
 | 2026-12-17 | Painel: botão "Arquivar jogo" (só admin, com confirmação) para remover um jogo, e "Restaurar jogo" nos arquivados (volta oculto); "Arquivado" saiu da lista de estados da ficha                                                                                                                                                                                                               |
+| 2026-12-17 | Fase 4, etapa 4: moderação do ranking (ADR 0010). API: `scores.moderation_version`, rotas `/admin/games/:id/scores` e `/admin/scores/:id/hide                                                                                                                                                                                                                                                 | unhide`, `moderation`em`/sync/content`só com as pontuações do tablet. Tablet:`hidden_at` local, ranking e posição sem as ocultadas. Página Ranking no painel. Revisada pelo revisor-sync (migração do tablet zera a versão do conteúdo). 4 testes novos na API, 4 no tablet |

@@ -76,6 +76,11 @@ export const scores = sqliteTable(
     syncedAt: text("synced_at"),
     /** Motivo da recusa da API; recusadas não entram no ranking local. */
     rejectedReason: text("rejected_reason"),
+    /**
+     * Quando a sincronização avisou que o painel ocultou esta pontuação (ADR 0010).
+     * Ocultadas não entram no ranking local; reexibir no painel volta a nulo.
+     */
+    hiddenAt: text("hidden_at"),
   },
   (t) => [
     index("scores_queue_idx").on(t.syncedAt, t.playedAt),

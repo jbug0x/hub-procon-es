@@ -219,7 +219,7 @@ export const gameContent = pgTable(
 
 // ───────────────────────────── Dados de uso ─────────────────────────────
 
-/** Pontuações. `id` é o UUID gerado no tablet: reenvios não duplicam. Ocultar = hidden_at. */
+/** Pontuações. `id` é o UUID gerado no tablet: reenvios não duplicam. Ocultar = hidden_at (ADR 0010). */
 export const scores = pgTable(
   "scores",
   {
@@ -236,6 +236,11 @@ export const scores = pgTable(
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
     hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     hiddenBy: uuid("hidden_by").references(() => users.id),
+    /**
+     * Versão do conteúdo em que a pontuação foi ocultada ou reexibida pela última vez
+     * (ADR 0010). A sincronização avisa o tablet dono das mudanças depois da versão dele.
+     */
+    moderationVersion: integer("moderation_version"),
   },
   (t) => [
     // Ranking: maior pontuação primeiro; empate fica com quem fez antes.
@@ -243,6 +248,9 @@ export const scores = pgTable(
       .on(t.gameId, t.points.desc(), t.playedAt.asc())
       .where(sql`${t.hiddenAt} is null`),
     index("scores_device_id_idx").on(t.deviceId),
+    index("scores_moderation_idx")
+      .on(t.deviceId, t.moderationVersion)
+      .where(sql`${t.moderationVersion} is not null`),
     check("scores_nickname_format", sql`${t.nickname} ~ '^[A-Z]{1,5}$'`),
     check("scores_points_range", sql`${t.points} >= 0`),
   ],
