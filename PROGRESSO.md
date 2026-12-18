@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 5 — Implantação. No ar desde 2026-12-18 em `http://10.243.155.57` (`PROSRVPRAPP02`).** Falta: primeiro administrador, registrar tablet no servidor, cópia do backup para fora do servidor e o painel de acompanhamento do servidor. Roteiro em `infra/producao/README.md`.
+**Fase 5 — Implantação. No ar desde 2026-12-18 em `http://10.243.155.57` (`PROSRVPRAPP02`), versão `757011d`.** Feito: administrador, jogos e perguntas carregados, tablet de teste registrado, página Servidor no painel. Falta: cópia do backup para fora do servidor, assinatura definitiva do APK e instalação nos tablets do público. Roteiro em `infra/producao/README.md`.
 
 ## Próximos passos
 
@@ -77,9 +77,9 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 - [x] Compose de produção em `infra/producao` (imagem única da API + painel, migrations antes da API, Postgres 18 sem porta exposta, containers só leitura, backup diário) e roteiro de instalação no Ubuntu; testado localmente
 - [x] **No ar em 2026-12-18:** servidor `PROSRVPRAPP02` (10.243.155.57, Ubuntu 26.04.1, 1 vCPU, 3,3 GB). DNS configurado, atualizações de segurança pelo espelho da Prodest, Docker 29 do Ubuntu, versão `58147f6`, backup diário às 2h30 em `/var/backups/hub-procon-es`. Painel em `http://10.243.155.57/painel`
-- [ ] Primeiro administrador no servidor (o usuário roda `create-admin` no próprio terminal, para a senha não passar pela conversa)
-- [ ] Registrar o tablet de teste no servidor novo (endereço `http://10.243.155.57`)
-- [x] Página **Servidor** no painel (só admin, ADR 0012): `status.py` no cron do root a cada 5 min grava o resumo, a API lê por volume só leitura (`GET /admin/server`) e calcula os alertas
+- [x] Primeiro administrador no servidor (`joao.bispo`, criado pelo usuário no próprio terminal); jogos e as 120 perguntas carregados com `sample-games`
+- [x] Tablet de teste registrado no servidor (`http://10.243.155.57`) e no desenvolvimento, alternando pelo modo manutenção sem código
+- [x] Página **Servidor** no painel (só admin, ADR 0012): `status.py` no cron do root a cada 5 min grava o resumo, a API lê por volume só leitura (`GET /admin/server`) e calcula os alertas. **No ar na Prodest** (versão `757011d`, conferida pelo usuário em 2026-12-18)
 - [ ] Backup do Postgres combinado com a Prodest
 - [ ] Assinatura do APK e procedimento de instalação nos tablets
 - [ ] Checklist de implantação: `COOKIE_SECURE=true` quando houver HTTPS; rodar `create-admin`/`reset-password` só no terminal, nunca com a saída indo para um log guardado (mostram a senha provisória)
@@ -157,3 +157,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-18 | Tablet: "Registrar em outro servidor" no modo manutenção (`switchServer`: só limpa depois que o servidor novo aceita o código; apaga jogos, perguntas, manifesto, pontuações e eventos; mantém PIN e log; token gravado antes da limpeza). `serverEpoch` no banco local impede uma rodada do servidor antigo de gravar depois da troca. `pendingCounts` para o aviso. Exige APK novo nos tablets |
 | 2026-12-18 | Tablet: servidores guardados (`saved-servers.ts`, chave `hub.savedServers` no armazenamento seguro, até 10). "Voltar para um servidor já usado" (`returnToServer`: `/health` sem token, `/devices/me` com o token guardado; 401/403 ou outro `deviceId` esquece o registro). Registro atual guardado antes de cada troca (cobre tablets registrados antes desta versão)                          |
 | 2026-12-18 | Página Servidor (ADR 0012): `infra/producao/status.py` (coletor, só biblioteca padrão), schema `serverStatusFileSchema`/`adminServerStatusSchema` no shared, `GET /admin/server` (só admin, alertas em `services/server-status.ts`), `ServerPage` no painel, volume `/var/lib/hub-procon-es/status` só leitura no compose                                                                        |
+| 2026-12-18 | Página Servidor no ar na Prodest (versão `757011d`): backup antes, `status.py` no cron a cada 5 min, compose com a pasta do resumo só leitura. Conferida pelo usuário                                                                                                                                                                                                                            |
