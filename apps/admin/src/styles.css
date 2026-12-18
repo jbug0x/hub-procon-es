@@ -943,3 +943,75 @@ textarea.input {
 .diff-after {
   font-weight: 600;
 }
+
+/* Servidor */
+.mono {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.95em;
+}
+.server-ok {
+  padding: 14px 20px;
+  border-radius: var(--raio-card);
+  background: var(--cor-success-soft);
+  color: var(--cor-text);
+}
+.server-ok strong {
+  color: var(--cor-success);
+}
+.server-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.server-alert {
+  padding: 12px 20px;
+  border-radius: var(--raio-card);
+  border: 1px solid var(--cor-border);
+  background: var(--cor-card);
+  color: var(--cor-text);
+}
+.server-alert-grave {
+  border-color: var(--cor-error);
+  background: var(--cor-error-soft);
+}
+.server-alert-grave strong {
+  color: var(--cor-error);
+}
+.meter {
+  display: block;
+  height: 8px;
+  margin: 6px 0 2px;
+  border-radius: 4px;
+  background: var(--cor-background);
+  overflow: hidden;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--cor-primary);
+}
+.meter-high {
+  background: var(--cor-error);
+}
+.server-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.server-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 12px 0;
+}
+.server-facts dt {
+  font-weight: 600;
+  color: var(--cor-text-muted);
+}
+.server-facts dd {
+  margin: 0;
+}

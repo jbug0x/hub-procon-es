@@ -192,6 +192,7 @@ Motivos de rejeição: `dados_invalidos`, `apelido_invalido`, `apelido_bloqueado
 | Registrar e desativar tablets                                 |  ✅   |   ❌   |     ❌     |
 | Gerenciar usuários                                            |  ✅   |   ❌   |     ❌     |
 | Ver auditoria                                                 |  ✅   |   ❌   |     ❌     |
+| Ver a situação do servidor (ADR 0012)                         |  ✅   |   ❌   |     ❌     |
 
 O editor publica direto, sem aprovação. Permissões são checadas **na API**; o painel só esconde botões.
 

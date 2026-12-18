@@ -14,10 +14,14 @@ describe("menu por perfil", () => {
       "Tablets",
       "Usuários",
       "Auditoria",
+      "Servidor",
     ]);
   });
 
-  it.each(["editor", "viewer"] as const)("%s não vê tablets, usuários nem auditoria", (role) => {
-    expect(labels(role)).toEqual(["Início", "Jogos", "Ranking", "Estatísticas"]);
-  });
+  it.each(["editor", "viewer"] as const)(
+    "%s não vê tablets, usuários, auditoria nem servidor",
+    (role) => {
+      expect(labels(role)).toEqual(["Início", "Jogos", "Ranking", "Estatísticas"]);
+    },
+  );
 });

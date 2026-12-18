@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { Header } from "./components/Header";
 import { Layout } from "./components/Layout";
 import { AuditPage } from "./pages/AuditPage";
+import { ServerPage } from "./pages/ServerPage";
 import { GamePage } from "./pages/GamePage";
 import { GamesPage } from "./pages/GamesPage";
 import { HomePage } from "./pages/HomePage";
@@ -47,6 +48,7 @@ function SignedIn() {
             <Route path="tablets" element={<TabletsPage />} />
             <Route path="usuarios" element={<UsersPage />} />
             <Route path="auditoria" element={<AuditPage />} />
+            <Route path="servidor" element={<ServerPage />} />
           </>
         )}
         <Route path="senha" element={<PasswordPage />} />

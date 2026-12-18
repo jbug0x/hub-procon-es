@@ -89,6 +89,20 @@ Gera em `/var/backups/hub-procon-es` o banco (`banco_*.dump`) e as imagens
 (`imagens_*.tar.gz`), guardando 14 dias (`KEEP_DAYS`). **Copie essa pasta para fora do
 servidor** (combinar com a Prodest): backup na mesma máquina não protege de perda do disco.
 
+## 5b. Página "Servidor" do painel
+
+O painel mostra disco, memória, CPU, serviços, backups e atualizações (só para
+administradores, ADR 0012). Quem coleta é o `status.py`, a cada 5 minutos, pelo cron do root:
+
+```bash
+sudo crontab -e
+# acrescente:
+*/5 * * * * /opt/hub-procon-es/infra/producao/status.py >> /var/log/hub-status.log 2>&1
+```
+
+Ele grava em `/var/lib/hub-procon-es/status/status.json`, que a API lê por um volume só de
+leitura. Se a página disser que os dados estão parados, confira esse cron e o log.
+
 ### Restaurar
 
 ```bash
@@ -112,7 +126,7 @@ V=$(git rev-parse --short HEAD)
 docker build -f infra/producao/Dockerfile -t hub-procon-api:$V .
 docker pull postgres:18-alpine
 docker save hub-procon-api:$V postgres:18-alpine | gzip -1 > hub-imagens.tar.gz
-scp infra/producao/{docker-compose.yml,.env.example,backup.sh,README.md} root@10.243.155.57:/opt/hub-procon-es/infra/producao/
+scp infra/producao/{docker-compose.yml,.env.example,backup.sh,status.py,README.md} root@10.243.155.57:/opt/hub-procon-es/infra/producao/
 scp hub-imagens.tar.gz root@10.243.155.57:/root/
 ```
 

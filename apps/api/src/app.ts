@@ -21,6 +21,7 @@ import { adminAuditRoutes } from "./routes/admin/audit";
 import { adminDeviceRoutes } from "./routes/admin/devices";
 import { adminGameRoutes } from "./routes/admin/games";
 import { adminScoreRoutes } from "./routes/admin/scores";
+import { adminServerRoutes } from "./routes/admin/server";
 import { adminStatsRoutes } from "./routes/admin/stats";
 import { adminUserRoutes } from "./routes/admin/users";
 import { assetRoutes } from "./routes/assets";
@@ -34,7 +35,7 @@ export interface AppDeps {
   /** Só para testes: para onde vão os logs (padrão: saída do processo). */
   logStream?: { write(line: string): void };
   config: Pick<Config, "LOG_LEVEL" | "NODE_ENV" | "ASSETS_DIR" | "COOKIE_SECURE"> &
-    Partial<Pick<Config, "ADMIN_DIR">>;
+    Partial<Pick<Config, "ADMIN_DIR" | "SERVER_STATUS_FILE">>;
   db: Database;
 }
 
@@ -117,6 +118,7 @@ export function buildApp({ config, db, logStream }: AppDeps) {
   app.register(adminGameRoutes);
   app.register(adminScoreRoutes);
   app.register(adminStatsRoutes);
+  app.register(adminServerRoutes(config.SERVER_STATUS_FILE));
   app.register(adminAssetRoutes(config.ASSETS_DIR));
   app.register(panelRoutes(config.ADMIN_DIR));
   return app;

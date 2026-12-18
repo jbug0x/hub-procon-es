@@ -17,6 +17,7 @@ export const MENU: readonly MenuItem[] = [
   { to: "/tablets", label: "Tablets", roles: ["admin"] },
   { to: "/usuarios", label: "Usuários", roles: ["admin"] },
   { to: "/auditoria", label: "Auditoria", roles: ["admin"] },
+  { to: "/servidor", label: "Servidor", roles: ["admin"] },
 ];
 
 /** O menu só esconde; quem garante a permissão é a API (.claude/rules/api.md). */

@@ -66,11 +66,15 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       # "true" só quando o servidor tiver HTTPS; em HTTP puro ninguém conseguiria entrar.
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Resumo gravado pelo status.py (cron do root), para a página Servidor (ADR 0012).
+      SERVER_STATUS_FILE: /data/status/status.json
     ports:
       # Tablets e painel entram por aqui (rede interna do Procon).
       - "${HTTP_PORT:-80}:3000"
     volumes:
       - assets:/data/assets
+      # Só leitura: a API lê o resumo e não tem acesso ao Docker nem ao sistema.
+      - /var/lib/hub-procon-es/status:/data/status:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

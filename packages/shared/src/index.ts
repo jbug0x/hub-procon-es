@@ -13,3 +13,4 @@ export * from "./schemas/ranking";
 export * from "./schemas/sync";
 export * from "./schemas/admin";
 export * from "./schemas/admin-games";
+export * from "./schemas/server-status";

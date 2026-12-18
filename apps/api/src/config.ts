@@ -11,6 +11,11 @@ const configSchema = z.object({
   /** Build do painel web (`apps/admin/dist`), servido em /painel. Sem build, /painel avisa. */
   ADMIN_DIR: z.string().default("../admin/dist"),
   /**
+   * Resumo da situação do servidor gravado pelo `infra/producao/status.py` (ADR 0012).
+   * Sem valor (desenvolvimento), a página Servidor do painel avisa que não há dados.
+   */
+  SERVER_STATUS_FILE: z.string().optional(),
+  /**
    * Cookie de sessão só por HTTPS. Ligar ("true") quando o servidor tiver TLS.
    * Em HTTP puro o navegador não mandaria o cookie e ninguém conseguiria entrar.
    */
