@@ -7,7 +7,8 @@ import {
 
 import { createApiClient, type Fetch, normalizeApiUrl } from "../api/client";
 import type { Store } from "../db/client";
-import { getMeta, setMeta } from "../db/meta";
+import { getMeta, serverEpoch, setMeta } from "../db/meta";
+import { assets, gameContent, games, playEvents, scores } from "../db/schema";
 import { hashPin, isValidPin, PIN_MAX, PIN_MIN, type PinCrypto } from "./pin";
 import type { SecretStore } from "./secrets";
 
@@ -158,5 +159,88 @@ export async function changeApiUrl(
     await setMeta(db, "apiUrl", apiUrl);
     await setMeta(db, "deviceName", res.data.name);
   });
+  return { ok: true, apiUrl, deviceName: res.data.name };
+}
+
+export interface SwitchServerInput {
+  apiUrl: string;
+  code: string;
+}
+
+/**
+ * Troca rápida de servidor (modo manutenção, depois do PIN): registra o tablet num
+ * servidor com outro banco sem limpar os dados do app no Android.
+ * - Só mexe em algo depois que o servidor novo aceitar o código. Recusou: nada muda.
+ * - Apaga o que era do servidor antigo: jogos, perguntas, manifesto de imagens,
+ *   pontuações (inclusive as que não subiram; o painel avisa antes) e eventos de uso.
+ *   A versão do conteúdo volta a 0, e a próxima sincronização baixa tudo do novo.
+ * - O PIN continua o mesmo. Os arquivos de imagem ficam: são por hash, e os que
+ *   coincidirem são baixados de novo por cima.
+ * - Soma 1 em `serverEpoch` na mesma transação: uma rodada de sincronização do servidor
+ *   antigo ainda em andamento não grava mais nada.
+ * O token novo é gravado ANTES da limpeza: se o app morrer no meio, o tablet fica com o
+ * endereço antigo e o token novo (o antigo recusa, nada vai para o servidor errado e nada
+ * é perdido); basta refazer a troca com um código novo.
+ */
+export async function switchServer(
+  input: SwitchServerInput,
+  deps: Pick<RegistrationDeps, "store" | "secrets" | "fetch">,
+): Promise<RegistrationResult> {
+  const apiUrl = normalizeApiUrl(input.apiUrl);
+  if (!apiUrl) return fail("apiUrl", "Endereço inválido. Exemplo: http://10.0.0.10:3000");
+  const code = registrationCodeSchema.safeParse(input.code);
+  if (!code.success)
+    return fail("code", "O código tem 8 letras e números, como aparece no painel.");
+
+  const res = await createApiClient({ baseUrl: apiUrl, fetch: deps.fetch }).post(
+    "/devices/register",
+    registerDeviceResponseSchema,
+    { code: code.data },
+  );
+  if (!res.ok) {
+    if (res.kind === "offline") {
+      return fail(
+        "apiUrl",
+        "A API não respondeu nesse endereço. Confira o endereço e se o tablet está na rede do Procon-ES.",
+      );
+    }
+    if (res.kind === "invalid")
+      return fail("form", "A API respondeu algo inesperado. Confira se o endereço está certo.");
+    if (res.error === "codigo_invalido")
+      return fail(
+        "code",
+        "Código inválido, vencido ou já usado. Gere outro no painel do servidor novo.",
+      );
+    if (res.status === 429)
+      return fail("form", "Muitas tentativas. Espere um minuto e tente de novo.");
+    return fail("form", `A API recusou o registro (${res.message || res.status}).`);
+  }
+
+  const notSaved = fail(
+    "form",
+    "O servidor novo aceitou, mas o tablet não conseguiu gravar a troca. Gere outro código no painel e tente de novo.",
+  );
+  try {
+    await deps.secrets.set("hub.deviceToken", res.data.token);
+  } catch {
+    return notSaved;
+  }
+  try {
+    await deps.store.write(async (db) => {
+      const epoch = await serverEpoch(db);
+      await db.delete(gameContent);
+      await db.delete(games);
+      await db.delete(assets);
+      await db.delete(scores);
+      await db.delete(playEvents);
+      await setMeta(db, "serverEpoch", String(epoch + 1));
+      await setMeta(db, "contentVersion", "0");
+      await setMeta(db, "apiUrl", apiUrl);
+      await setMeta(db, "deviceId", res.data.deviceId);
+      await setMeta(db, "deviceName", res.data.name);
+    });
+  } catch {
+    return notSaved;
+  }
   return { ok: true, apiUrl, deviceName: res.data.name };
 }

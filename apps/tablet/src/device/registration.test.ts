@@ -1,10 +1,15 @@
+import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import { getMeta } from "../db/meta";
 import { fakeFetch, memorySecrets, nodePinCrypto, offlineFetch } from "../test/fakes";
 import { createTestStore } from "../test/local-db";
 import { verifyPin } from "./pin";
-import { changeApiUrl, currentRegistration, registerTablet } from "./registration";
+import { assets, gameContent, games, playEvents, scores, syncLog } from "../db/schema";
+import { applyContent } from "../db/content";
+import { ServerChangedError, serverEpoch } from "../db/meta";
+import { applyScoreResult, pendingCounts } from "../db/queue";
+import { changeApiUrl, currentRegistration, registerTablet, switchServer } from "./registration";
 
 const TOKEN = "t".repeat(43);
 const okResponse = {
@@ -154,6 +159,203 @@ describe("registro do tablet", () => {
       const f = fakeFetch(200, {});
       const { deps } = await registered();
       expect((await changeApiUrl("ftp://x", { ...deps, fetch: f })).ok).toBe(false);
+      expect(f.calls).toHaveLength(0);
+    });
+  });
+
+  describe("troca rápida de servidor", () => {
+    const NEW_TOKEN = "n".repeat(43);
+    const newServer = {
+      deviceId: "22222222-2222-4222-8222-222222222222",
+      name: "Tablet 07 - Servidor novo",
+      token: NEW_TOKEN,
+    };
+
+    /** Tablet registrado, com conteúdo, uma pontuação enviada, uma na fila e um evento. */
+    async function withData() {
+      const s = await setup(fakeFetch(201, okResponse));
+      await registerTablet(input, s.deps);
+      const pinHash = s.secrets.data.get("hub.pinHash");
+      await s.store.write(async (db) => {
+        await db.insert(games).values({
+          id: "g1",
+          slug: "q",
+          typeId: "quiz",
+          title: "Quiz",
+          description: "",
+          status: "active",
+          sortOrder: 0,
+          config: {},
+          version: 1,
+          updatedAt: "2026-12-01T00:00:00Z",
+        });
+        await db
+          .insert(gameContent)
+          .values({ id: "c1", gameId: "g1", data: {}, sortOrder: 0, version: 1 });
+        await db.insert(assets).values({ sha256: "a".repeat(64), mime: "image/png", size: 1 });
+        await db.insert(scores).values([
+          {
+            id: "s1",
+            gameId: "g1",
+            nickname: "ANA",
+            points: 5,
+            playedAt: "2026-12-01T00:00:00Z",
+            syncedAt: "2026-12-01T00:01:00Z",
+          },
+          { id: "s2", gameId: "g1", nickname: "BIA", points: 7, playedAt: "2026-12-02T00:00:00Z" },
+        ]);
+        await db
+          .insert(playEvents)
+          .values({ id: "e1", gameId: "g1", kind: "started", at: "2026-12-02T00:00:00Z" });
+        await db
+          .insert(syncLog)
+          .values({ at: "2026-12-02T00:00:00Z", level: "info", message: "x" });
+        await db.run(sql`insert or replace into meta (key, value) values ('contentVersion', '9')`);
+      });
+      return { ...s, pinHash };
+    }
+
+    const countOf = (store: Awaited<ReturnType<typeof setup>>["store"], table: string) =>
+      (store.sqlite.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n;
+
+    it("conta o que ainda não subiu (para o aviso); recusadas não contam", async () => {
+      const empty = await createTestStore();
+      expect(await pendingCounts(empty.db)).toEqual({ scores: 0, events: 0 });
+      const { store } = await withData();
+      await store.write((db) =>
+        db.insert(scores).values({
+          id: "s3",
+          gameId: "g1",
+          nickname: "CAU",
+          points: 1,
+          playedAt: "2026-12-03T00:00:00Z",
+          syncedAt: "2026-12-03T00:01:00Z",
+          rejectedReason: "apelido_invalido",
+        }),
+      );
+      expect(await pendingCounts(store.db)).toEqual({ scores: 1, events: 1 });
+    });
+
+    it("rodada do servidor antigo que termina depois da troca não grava nada", async () => {
+      const { store, deps } = await withData();
+      const epoch = await serverEpoch(store.db);
+      await switchServer(
+        { apiUrl: "10.243.155.57", code: "WXYZ6789" },
+        { ...deps, fetch: fakeFetch(201, newServer) },
+      );
+      expect(await serverEpoch(store.db)).toBe(epoch + 1);
+
+      const oldContent = {
+        version: 9,
+        reset: false,
+        content: [],
+        assets: [],
+        moderation: [],
+        games: [
+          {
+            id: "g1",
+            slug: "q",
+            typeId: "quiz",
+            title: "Quiz",
+            description: "",
+            coverSha256: null,
+            status: "active",
+            audience: "todos",
+            sortOrder: 0,
+            config: {},
+            version: 1,
+            updatedAt: "2026-12-01T00:00:00Z",
+          },
+        ],
+      } as unknown as Parameters<typeof applyContent>[1];
+      await expect(applyContent(store, oldContent, epoch)).rejects.toBeInstanceOf(
+        ServerChangedError,
+      );
+      await expect(
+        applyScoreResult(store, ["s2"], { accepted: ["s2"], rejected: [] }, new Date(), epoch),
+      ).rejects.toBeInstanceOf(ServerChangedError);
+      expect(countOf(store, "games")).toBe(0);
+      expect(await getMeta(store.db, "contentVersion")).toBe("0");
+      // A rodada nova (com o contador atual) grava normalmente.
+      await applyContent(store, oldContent, epoch + 1);
+      expect(countOf(store, "games")).toBe(1);
+    });
+
+    it("falha ao gravar o token: avisa e não apaga nada", async () => {
+      const { store, secrets, deps } = await withData();
+      const broken = { ...secrets, set: () => Promise.reject(new Error("keystore")) };
+      const r = await switchServer(
+        { apiUrl: "10.243.155.57", code: "WXYZ6789" },
+        { ...deps, secrets: broken, fetch: fakeFetch(201, newServer) },
+      );
+      expect(r).toMatchObject({ ok: false, field: "form" });
+      expect(countOf(store, "scores")).toBe(2);
+      expect(await getMeta(store.db, "apiUrl")).toBe("http://10.0.0.10:3000");
+    });
+
+    it("servidor novo aceitou: troca registro e token, apaga o do antigo e mantém o PIN", async () => {
+      const { store, secrets, deps, pinHash } = await withData();
+      const f = fakeFetch(201, newServer);
+      expect(
+        await switchServer({ apiUrl: "10.243.155.57", code: "wxyz-6789" }, { ...deps, fetch: f }),
+      ).toEqual({
+        ok: true,
+        apiUrl: "http://10.243.155.57",
+        deviceName: newServer.name,
+      });
+      expect(f.calls[0]?.url).toBe("http://10.243.155.57/devices/register");
+      expect(JSON.parse(String(f.calls[0]?.init?.body))).toEqual({ code: "WXYZ6789" });
+
+      expect(secrets.data.get("hub.deviceToken")).toBe(NEW_TOKEN);
+      expect(secrets.data.get("hub.pinHash")).toBe(pinHash);
+      expect(await getMeta(store.db, "apiUrl")).toBe("http://10.243.155.57");
+      expect(await getMeta(store.db, "deviceId")).toBe(newServer.deviceId);
+      expect(await getMeta(store.db, "deviceName")).toBe(newServer.name);
+      expect(await getMeta(store.db, "contentVersion")).toBe("0");
+      for (const t of ["games", "game_content", "assets", "scores", "play_events"])
+        expect(countOf(store, t)).toBe(0);
+      // O log local fica (ajuda a entender o que houve).
+      expect(countOf(store, "sync_log")).toBe(1);
+      const dump = JSON.stringify(store.sqlite.prepare("select * from meta").all());
+      expect(dump).not.toContain(NEW_TOKEN);
+    });
+
+    it.each([
+      ["código recusado", fakeFetch(400, { error: "codigo_invalido", message: "x" }), "code"],
+      ["API fora do ar", offlineFetch, "apiUrl"],
+      ["resposta estranha", fakeFetch(201, { qualquer: "coisa" }), "form"],
+      ["muitas tentativas", fakeFetch(429, { error: "muitas_requisicoes", message: "x" }), "form"],
+      ["erro no servidor", fakeFetch(500, { error: "erro_interno", message: "x" }), "form"],
+    ])("%s: nada muda", async (_, f, field) => {
+      const { store, secrets, deps } = await withData();
+      const r = await switchServer(
+        { apiUrl: "10.243.155.57", code: "WXYZ6789" },
+        { ...deps, fetch: f },
+      );
+      expect(r).toMatchObject({ ok: false, field });
+      expect(secrets.data.get("hub.deviceToken")).toBe(TOKEN);
+      expect(await getMeta(store.db, "apiUrl")).toBe("http://10.0.0.10:3000");
+      expect(await getMeta(store.db, "contentVersion")).toBe("9");
+      expect(countOf(store, "scores")).toBe(2);
+      expect(countOf(store, "games")).toBe(1);
+      for (const tb of ["game_content", "assets", "play_events"])
+        expect(countOf(store, tb)).toBe(1);
+      expect(await getMeta(store.db, "deviceId")).toBe(okResponse.deviceId);
+      expect(await getMeta(store.db, "deviceName")).toBe(okResponse.name);
+      expect(await serverEpoch(store.db)).toBe(0);
+    });
+
+    it.each([
+      [{ apiUrl: "ftp://x" }, "apiUrl"],
+      [{ code: "123" }, "code"],
+    ])("valida antes de chamar a API: %o", async (change, field) => {
+      const f = fakeFetch(201, newServer);
+      const { deps } = await withData();
+      const r = await switchServer(
+        { apiUrl: "10.243.155.57", code: "WXYZ6789", ...change },
+        { ...deps, fetch: f },
+      );
+      expect(r).toMatchObject({ ok: false, field });
       expect(f.calls).toHaveLength(0);
     });
   });

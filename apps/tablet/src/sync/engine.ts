@@ -14,7 +14,7 @@ import {
   missingAssets,
 } from "../db/content";
 import { logSync } from "../db/log";
-import { contentVersion } from "../db/meta";
+import { contentVersion, ServerChangedError, serverEpoch } from "../db/meta";
 import { applyEventResult, applyScoreResult, pendingEvents, pendingScores } from "../db/queue";
 import { errorText } from "./error-text";
 
@@ -109,6 +109,8 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
   let partial = false;
 
   try {
+    // Servidor trocado no meio da rodada: nada desta rodada é gravado (ver `serverEpoch`).
+    const epoch = await store.read((db) => serverEpoch(db));
     const health = await api.get("/health", healthResponseSchema);
     if (!health.ok) {
       stopIfFatal(health);
@@ -128,7 +130,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
         break;
       }
       const ids = batch.map((s) => s.id);
-      const applied = await applyScoreResult(store, ids, res.data, now());
+      const applied = await applyScoreResult(store, ids, res.data, now(), epoch);
       scores.accepted += applied.accepted;
       scores.rejected += applied.rejected;
       const reasons = res.data.rejected.map((r) => r.reason);
@@ -149,7 +151,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
         break;
       }
       const ids = batch.map((e) => e.id);
-      const applied = await applyEventResult(store, ids, res.data);
+      const applied = await applyEventResult(store, ids, res.data, epoch);
       events.accepted += applied.accepted;
       events.rejected += applied.rejected;
       if (applied.accepted + applied.rejected === 0) break;
@@ -159,7 +161,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
     const since = await store.read((db) => contentVersion(db));
     const content = await api.get(`/sync/content?since=${since}`, syncContentResponseSchema);
     if (content.ok) {
-      await applyContent(store, content.data);
+      await applyContent(store, content.data, epoch);
       if (content.data.reset) {
         await log("warn", `Conteúdo substituído (reset): v${since} → v${content.data.version}`);
       }
@@ -209,6 +211,10 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
       partial,
     };
   } catch (err) {
+    if (err instanceof ServerChangedError) {
+      await log("info", "Servidor trocado durante a sincronização: rodada descartada");
+      return { status: "error" };
+    }
     if (err instanceof Stop) {
       if (err.outcome.status === "unauthorized") {
         await log("error", `API recusou o tablet: ${err.outcome.error}`);

@@ -9,9 +9,10 @@ import {
   SYNC_BATCH_MAX,
   type SyncBatchResponse,
 } from "@hub/shared";
-import { asc, inArray, isNull } from "drizzle-orm";
+import { asc, count, inArray, isNull } from "drizzle-orm";
 
 import type { LocalDb, Store } from "./client";
+import { assertServerEpoch } from "./meta";
 import { playEvents, scores } from "./schema";
 
 /** O que vem de fora: gerador de UUID v4 (expo-crypto no app) e relógio. */
@@ -108,10 +109,12 @@ export async function applyScoreResult(
   sentIds: readonly string[],
   response: SyncBatchResponse,
   now: Date,
+  epoch?: number,
 ): Promise<{ accepted: number; rejected: number }> {
   const { accepted, rejected } = confirmed(sentIds, response);
   const at = now.toISOString();
   await store.write(async (db) => {
+    await assertServerEpoch(db, epoch);
     if (accepted.length) {
       await db.update(scores).set({ syncedAt: at }).where(inArray(scores.id, accepted));
     }
@@ -130,10 +133,21 @@ export async function applyEventResult(
   store: Store,
   sentIds: readonly string[],
   response: SyncBatchResponse,
+  epoch?: number,
 ): Promise<{ accepted: number; rejected: number }> {
   const { accepted, rejected } = confirmed(sentIds, response);
   const done = [...accepted, ...rejected.map((r) => r.id)];
   if (done.length)
-    await store.write((db) => db.delete(playEvents).where(inArray(playEvents.id, done)));
+    await store.write(async (db) => {
+      await assertServerEpoch(db, epoch);
+      await db.delete(playEvents).where(inArray(playEvents.id, done));
+    });
   return { accepted: accepted.length, rejected: rejected.length };
+}
+
+/** Quanto ainda não subiu: pontuações na fila e eventos de uso (aviso da troca de servidor). */
+export async function pendingCounts(db: LocalDb): Promise<{ scores: number; events: number }> {
+  const [s] = await db.select({ n: count() }).from(scores).where(isNull(scores.syncedAt));
+  const [e] = await db.select({ n: count() }).from(playEvents);
+  return { scores: s?.n ?? 0, events: e?.n ?? 0 };
 }

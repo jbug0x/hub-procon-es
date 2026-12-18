@@ -16,14 +16,16 @@ import {
   currentRegistration,
   type RegistrationInput,
   registerTablet,
+  switchServer,
 } from "./device/registration";
 import { ApiUrlDialog } from "./components/ApiUrlDialog";
+import { ServerSwitchDialog } from "./components/ServerSwitchDialog";
 import type { LocalGame } from "./db/content";
 import { GameSoonScreen } from "./screens/GameSoonScreen";
 import { EndScreen } from "./screens/EndScreen";
 import { PlayScreen } from "./screens/PlayScreen";
 import { gameTypeOf } from "./games/registry";
-import { recordEvent, recordScore } from "./db/queue";
+import { pendingCounts, recordEvent, recordScore } from "./db/queue";
 import { RankingScreen } from "./screens/RankingScreen";
 import { fetchGlobalRanking } from "./ranking/global";
 import { createApiClient } from "./api/client";
@@ -45,6 +47,8 @@ type State =
       store: Store;
       apiUrl: string;
       deviceName: string;
+      /** Trocas de servidor nesta abertura do app (recria a sincronização e o hub). */
+      generation?: number;
       /** Partida aberta. `points` definido = fim de jogo; `round` recria a partida. */
       play?:
         | { game: LocalGame; games: LocalGame[]; round: number; points?: number | undefined }
@@ -57,7 +61,11 @@ export function App() {
 
   // Sincronização vive aqui (o App nunca desmonta), não em uma tela.
   const registered = state.screen === "home" ? state : null;
-  const sync = useSync(registered?.store ?? null, registered?.apiUrl ?? null);
+  const sync = useSync(
+    registered?.store ?? null,
+    registered?.apiUrl ?? null,
+    registered?.generation ?? 0,
+  );
 
   useEffect(() => {
     hideSystemBars();
@@ -98,6 +106,7 @@ export function App() {
   const isHome = state.screen === "home";
   const [maintenance, setMaintenance] = useState(false);
   const [apiDialog, setApiDialog] = useState(false);
+  const [serverDialog, setServerDialog] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const guard = useRef(createPinGuard()).current;
   const secret = useRef(createSecretTap()).current;
@@ -120,6 +129,12 @@ export function App() {
     return () => sub.remove();
   }, [isHome, maintenance]);
 
+  const homeStore = registered?.store ?? null;
+  const loadPending = useCallback(
+    () => (homeStore ? pendingCounts(homeStore.db) : Promise.resolve({ scores: 0, events: 0 })),
+    [homeStore],
+  );
+
   // Sem toque por IDLE_MS: volta ao hub, fecha o PIN e, se em manutenção, volta a fixar.
   useEffect(() => {
     if (!isHome) return;
@@ -127,6 +142,7 @@ export function App() {
       setPinOpen(false);
       setMaintenance(false);
       setApiDialog(false);
+      setServerDialog(false);
       setState((s) => (s.screen === "home" ? { ...s, play: undefined, ranking: undefined } : s));
     });
     idle.current = timer;
@@ -275,8 +291,18 @@ export function App() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
+            onPress={() => setServerDialog(true)}
+            style={styles.maintenanceButton}
+          >
+            <Text style={[textStyles.button, styles.maintenanceButtonText]}>
+              Registrar em outro servidor
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
             onPress={() => {
               setApiDialog(false);
+              setServerDialog(false);
               setMaintenance(false);
             }}
             style={styles.maintenanceButton}
@@ -301,6 +327,8 @@ export function App() {
           renderPlay(state, state.play)
         ) : (
           <HubScreen
+            // Trocou de servidor: remonta e relê o banco local (já sem os jogos do antigo).
+            key={state.generation ?? 0}
             store={state.store}
             sync={sync}
             onOpenGame={(game, games) => setState({ ...state, play: { game, games, round: 0 } })}
@@ -322,6 +350,32 @@ export function App() {
                   ? { ...s, apiUrl: result.apiUrl, deviceName: result.deviceName }
                   : s,
               );
+            return result;
+          }}
+        />
+      )}
+      {state.screen === "home" && maintenance && serverDialog && (
+        <ServerSwitchDialog
+          current={state.apiUrl}
+          loadPending={loadPending}
+          onClose={() => setServerDialog(false)}
+          onSubmit={async (input) => {
+            const result = await switchServer(input, { store: state.store, secrets: secureStore });
+            if (result.ok) {
+              // Volta ao hub (vazio até a sincronização baixar o conteúdo do servidor novo).
+              setState((s) =>
+                s.screen === "home"
+                  ? {
+                      ...s,
+                      apiUrl: result.apiUrl,
+                      deviceName: result.deviceName,
+                      generation: (s.generation ?? 0) + 1,
+                      play: undefined,
+                      ranking: undefined,
+                    }
+                  : s,
+              );
+            }
             return result;
           }}
         />

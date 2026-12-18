@@ -21,7 +21,12 @@ export interface SyncState {
  * Usado uma vez só, no `App` (que nunca desmonta): sincroniza a cada minuto e sempre
  * que o app volta para a frente, independente da tela aberta.
  */
-export function useSync(store: Store | null, apiUrl: string | null): SyncState {
+export function useSync(
+  store: Store | null,
+  apiUrl: string | null,
+  /** Muda a cada troca de servidor: recomeça do zero, mesmo com o mesmo endereço. */
+  generation = 0,
+): SyncState {
   const [last, setLast] = useState<{ outcome: SyncOutcome; at: Date } | null>(null);
   const scheduler = useRef<SyncScheduler | null>(null);
 
@@ -66,7 +71,7 @@ export function useSync(store: Store | null, apiUrl: string | null): SyncState {
       sub.remove();
       scheduler.current = null;
     };
-  }, [store, apiUrl]);
+  }, [store, apiUrl, generation]);
 
   return {
     outcome: last?.outcome ?? null,

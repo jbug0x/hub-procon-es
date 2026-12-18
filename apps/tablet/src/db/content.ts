@@ -8,7 +8,7 @@ import {
 import { asc, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 
 import type { LocalDb, Store } from "./client";
-import { setMeta } from "./meta";
+import { assertServerEpoch, setMeta } from "./meta";
 import { assets, gameContent, games, scores } from "./schema";
 
 /**
@@ -19,8 +19,13 @@ import { assets, gameContent, games, scores } from "./schema";
  * - Pontuações deste tablet ocultadas no painel saem do ranking local (`moderation`).
  * - A versão do conteúdo é gravada junto, para nunca pular uma mudança.
  */
-export async function applyContent(store: Store, response: SyncContentResponse): Promise<void> {
+export async function applyContent(
+  store: Store,
+  response: SyncContentResponse,
+  epoch?: number,
+): Promise<void> {
   await store.write(async (db) => {
+    await assertServerEpoch(db, epoch);
     if (response.reset) {
       await db.delete(gameContent);
       await db.delete(games);
