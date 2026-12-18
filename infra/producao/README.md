@@ -1,10 +1,23 @@
 # Implantação no servidor (Ubuntu Server)
 
 Servidor sugerido: 2 vCPU, 4 GB de RAM, 40 GB de SSD, Ubuntu Server LTS (26.04 ou 24.04).
-Tudo roda em containers: **Postgres 18**, a **API** (com o painel em `/painel`) e um passo
-de **migrations** que roda antes da API a cada subida.
+
+> **Servidor atual (2026-12-18):** `PROSRVPRAPP02`, IP **10.243.155.57**, Ubuntu 26.04.1,
+> 1 vCPU, 3,3 GB, 37 GB. Instalado em `/opt/hub-procon-es/infra/producao`.
+> **Ele não tem internet nem espelho do Docker Hub e não alcança o GitHub**: a imagem é
+> montada numa máquina de desenvolvimento e copiada (seção "Sem internet no servidor").
+> Pacotes do Ubuntu vêm do espelho da Prodest (`nexus-proxy.prodest.es.gov.br`).
+> Tudo roda em containers: **Postgres 18**, a **API** (com o painel em `/painel`) e um passo
+> de **migrations** que roda antes da API a cada subida.
 
 ## 1. Preparar o Ubuntu (uma vez)
+
+Confira antes se o servidor tem **DNS** (`resolvectl dns`). O servidor atual veio da
+automação da Prodest (Ansible) com a lista vazia; foram colocados `10.243.155.1` e
+`10.243.155.2` em `/etc/netplan/99-ansible-network.yaml` (`netplan apply`). As atualizações
+de segurança também foram apontadas para o espelho
+(`/etc/apt/sources.list.d/ubuntu.sources`, repositório `ubuntu-security`). Cópias dos
+originais em `/root/*.antes*`. **Se a Prodest rodar o Ansible de novo, isso pode voltar.**
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
@@ -89,6 +102,29 @@ sudo docker compose start api
 
 Os tablets percebem o banco restaurado sozinhos (versão do conteúdo menor) e baixam tudo
 de novo na próxima sincronização.
+
+## Sem internet no servidor (caso do servidor atual)
+
+Na máquina de desenvolvimento (Windows, Docker Desktop), na raiz do repositório:
+
+```bash
+V=$(git rev-parse --short HEAD)
+docker build -f infra/producao/Dockerfile -t hub-procon-api:$V .
+docker pull postgres:18-alpine
+docker save hub-procon-api:$V postgres:18-alpine | gzip -1 > hub-imagens.tar.gz
+scp infra/producao/{docker-compose.yml,.env.example,backup.sh,README.md} root@10.243.155.57:/opt/hub-procon-es/infra/producao/
+scp hub-imagens.tar.gz root@10.243.155.57:/root/
+```
+
+No servidor:
+
+```bash
+gunzip -c /root/hub-imagens.tar.gz | docker load && rm /root/hub-imagens.tar.gz
+cd /opt/hub-procon-es/infra/producao
+./backup.sh
+sed -i "s/^HUB_VERSION=.*/HUB_VERSION=<V>/" .env
+docker compose up -d --no-build --pull never
+```
 
 ## 6. Atualizar para uma versão nova
 

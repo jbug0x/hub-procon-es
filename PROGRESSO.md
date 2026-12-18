@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 5 — Implantação.** Compose de produção e roteiro prontos (`infra/producao`); próximo: instalar no servidor Ubuntu que o usuário está montando. Fase 4 (painel web) concluída em 2026-12-18.
+**Fase 5 — Implantação. No ar desde 2026-12-18 em `http://10.243.155.57` (`PROSRVPRAPP02`).** Falta: primeiro administrador, registrar tablet no servidor, cópia do backup para fora do servidor e o painel de acompanhamento do servidor. Roteiro em `infra/producao/README.md`.
 
 ## Próximos passos
 
@@ -74,7 +74,10 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 ### Fase 5 — Implantação
 
 - [x] Compose de produção em `infra/producao` (imagem única da API + painel, migrations antes da API, Postgres 18 sem porta exposta, containers só leitura, backup diário) e roteiro de instalação no Ubuntu; testado localmente
-- [ ] Instalar no servidor (Ubuntu Server, 2 vCPU, 4 GB, 40 GB) seguindo `infra/producao/README.md`
+- [x] **No ar em 2026-12-18:** servidor `PROSRVPRAPP02` (10.243.155.57, Ubuntu 26.04.1, 1 vCPU, 3,3 GB). DNS configurado, atualizações de segurança pelo espelho da Prodest, Docker 29 do Ubuntu, versão `58147f6`, backup diário às 2h30 em `/var/backups/hub-procon-es`. Painel em `http://10.243.155.57/painel`
+- [ ] Primeiro administrador no servidor (o usuário roda `create-admin` no próprio terminal, para a senha não passar pela conversa)
+- [ ] Registrar o tablet de teste no servidor novo (endereço `http://10.243.155.57`)
+- [ ] **Painel web para acompanhar o servidor** (pedido do usuário em 2026-12-18, depois de pôr no ar): saúde, disco, memória, backups, containers
 - [ ] Backup do Postgres combinado com a Prodest
 - [ ] Assinatura do APK e procedimento de instalação nos tablets
 - [ ] Checklist de implantação: `COOKIE_SECURE=true` quando houver HTTPS; rodar `create-admin`/`reset-password` só no terminal, nunca com a saída indo para um log guardado (mostram a senha provisória)
@@ -91,6 +94,8 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 - **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
 - **Endereço fora da rede ao registrar ou trocar a API (revisão LGPD da fase 3):** hoje o token/código vai para qualquer host que responda como a API do Hub. Quando soubermos o endereço da Prodest, avisar ("parece fora da rede do Procon-ES, continuar?") para hosts que não sejam IP privado, localhost ou o domínio interno; com HTTPS, exigir https fora de IP privado. Se houver suspeita de vazamento, revogar o tablet no painel.
+- **Servidor sem internet nem espelho do Docker Hub:** a imagem é montada na máquina de desenvolvimento e copiada por `scp` (roteiro). Pedir à Prodest um espelho Docker no Nexus facilitaria. Avisar a Prodest que o DNS e o repositório de segurança foram ajustados à mão (o Ansible pode desfazer).
+- **Cópia do backup para fora do servidor:** hoje fica só em `/var/backups/hub-procon-es` no próprio servidor.
 - **Nome na rede interna para a API:** pedir à Prodest um nome (DNS interno) em vez de IP; troca de IP fica transparente para os tablets e prepara o HTTPS.
 - **HTTPS no servidor da Prodest:** sem TLS, a senha do painel trafega aberta na rede interna e o cookie não pode ser `Secure`. Ao ter certificado, ligar `COOKIE_SECURE=true`.
 - HTTP liberado no app para qualquer endereço (provisório, ADR 0009). Quando soubermos o endereço da API na Prodest, restringir só a ele (`network_security_config`); com HTTPS, remover.
@@ -146,3 +151,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-18 | Fase 4, etapa 6: páginas Tablets, Usuários e Auditoria no painel (só admin), textos da auditoria em `apps/admin/src/audit-text.ts` (3 testes). Sem mudança na API                                                                                                                                                                                                                             |
 | 2026-12-18 | Fase 4, etapa 7: revisão LGPD do painel. Metadados EXIF/XMP removidos das imagens na API (sem dependência nova, 4 testes), nome neutro do arquivo, `no-store` no painel, observador sem hora nem `hiddenBy` no ranking; ADR 0011 (retenção indeterminada). **Fase 4 concluída**                                                                                                               |
 | 2026-12-18 | Fase 5: `infra/producao` (Dockerfile da API com o painel, compose com Postgres 18 e migrations, `.env.example`, `backup.sh`, roteiro). `tsx` virou dependência de produção da API. Testado localmente: migrations, saúde, painel, `create-admin` e backup                                                                                                                                     |
+| 2026-12-18 | Fase 5: Hub no ar no `PROSRVPRAPP02` (10.243.155.57). DNS e repositório de segurança corrigidos, 196 pacotes atualizados e reinício, Docker instalado, imagem copiada (servidor sem internet), backup diário agendado. Roteiro atualizado com o caminho sem internet                                                                                                                          |
