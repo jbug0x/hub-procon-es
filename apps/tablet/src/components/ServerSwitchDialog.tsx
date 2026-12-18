@@ -105,26 +105,28 @@ export function ServerSwitchDialog({
                 : "Os jogos e o ranking deste tablet serão trocados pelos do servidor novo."}
         </Text>
 
-        {saved.length > 0 && (
-          <>
-            <Text style={[textStyles.label, styles.label]}>Voltar para um servidor já usado</Text>
-            {saved.map((s) => (
-              <Pressable
-                key={s.apiUrl}
-                accessibilityRole="button"
-                disabled={pending === null}
-                onPress={() => void goBack(s.apiUrl)}
-                style={({ pressed }) => [styles.savedButton, pressed && styles.pressed]}
-              >
-                <Text style={[textStyles.bodyStrong, styles.savedUrl]}>
-                  {returning === s.apiUrl ? "Conferindo…" : s.apiUrl}
-                </Text>
-                <Text style={[textStyles.body, styles.muted]}>{s.deviceName}</Text>
-              </Pressable>
-            ))}
-            <Text style={[textStyles.label, styles.label]}>Ou registrar num servidor novo</Text>
-          </>
+        <Text style={[textStyles.label, styles.label]}>Voltar para um servidor já usado</Text>
+        {saved.length === 0 && (
+          <Text style={[textStyles.body, styles.muted]}>
+            Nenhum outro servidor guardado ainda. Ao registrar num servidor novo, o atual fica
+            guardado aqui para voltar sem código.
+          </Text>
         )}
+        {saved.map((s) => (
+          <Pressable
+            key={s.apiUrl}
+            accessibilityRole="button"
+            disabled={pending === null}
+            onPress={() => void goBack(s.apiUrl)}
+            style={({ pressed }) => [styles.savedButton, pressed && styles.pressed]}
+          >
+            <Text style={[textStyles.bodyStrong, styles.savedUrl]}>
+              {returning === s.apiUrl ? "Conferindo…" : s.apiUrl}
+            </Text>
+            <Text style={[textStyles.body, styles.muted]}>{s.deviceName}</Text>
+          </Pressable>
+        ))}
+        <Text style={[textStyles.label, styles.label]}>Ou registrar num servidor novo</Text>
         <Text style={[textStyles.body, styles.muted]}>
           Gere um código em Tablets, no painel do servidor novo. O PIN do quiosque continua o mesmo.
         </Text>
