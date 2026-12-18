@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router";
 
 import { Header } from "./components/Header";
 import { Layout } from "./components/Layout";
+import { AuditPage } from "./pages/AuditPage";
 import { GamePage } from "./pages/GamePage";
 import { GamesPage } from "./pages/GamesPage";
 import { HomePage } from "./pages/HomePage";
@@ -11,7 +12,8 @@ import { StatsPage } from "./pages/StatsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PasswordPage } from "./pages/PasswordPage";
-import { SoonPage } from "./pages/SoonPage";
+import { TabletsPage } from "./pages/TabletsPage";
+import { UsersPage } from "./pages/UsersPage";
 import { useSession, useUser } from "./session";
 
 export function App() {
@@ -42,9 +44,9 @@ function SignedIn() {
         <Route path="estatisticas" element={<StatsPage />} />
         {admin && (
           <>
-            <Route path="tablets" element={<SoonPage title="Tablets" step={6} />} />
-            <Route path="usuarios" element={<SoonPage title="Usuários" step={6} />} />
-            <Route path="auditoria" element={<SoonPage title="Auditoria" step={6} />} />
+            <Route path="tablets" element={<TabletsPage />} />
+            <Route path="usuarios" element={<UsersPage />} />
+            <Route path="auditoria" element={<AuditPage />} />
           </>
         )}
         <Route path="senha" element={<PasswordPage />} />
