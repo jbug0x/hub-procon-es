@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 4 — Painel web concluída em 2026-12-18.** Próxima: **Fase 5 — Implantação** no servidor da Prodest (depende das respostas da Prodest listadas em "Pendências").
+**Fase 5 — Implantação.** Compose de produção e roteiro prontos (`infra/producao`); próximo: instalar no servidor Ubuntu que o usuário está montando. Fase 4 (painel web) concluída em 2026-12-18.
 
 ## Próximos passos
 
@@ -73,7 +73,8 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ### Fase 5 — Implantação
 
-- [ ] Deploy no servidor da Prodest (docker-compose)
+- [x] Compose de produção em `infra/producao` (imagem única da API + painel, migrations antes da API, Postgres 18 sem porta exposta, containers só leitura, backup diário) e roteiro de instalação no Ubuntu; testado localmente
+- [ ] Instalar no servidor (Ubuntu Server, 2 vCPU, 4 GB, 40 GB) seguindo `infra/producao/README.md`
 - [ ] Backup do Postgres combinado com a Prodest
 - [ ] Assinatura do APK e procedimento de instalação nos tablets
 - [ ] Checklist de implantação: `COOKIE_SECURE=true` quando houver HTTPS; rodar `create-admin`/`reset-password` só no terminal, nunca com a saída indo para um log guardado (mostram a senha provisória)
@@ -88,7 +89,6 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 - **Revisar as 120 perguntas de exemplo** (30 por quiz, em `apps/api/src/scripts/sample-games/questions.ts`) com a equipe do Procon-ES antes de usar fora do desenvolvimento. As 80 mais novas citam regras que mudam com o tempo (Decreto do SAC, Anatel, ANAC, CMED, súmulas do STJ): conferir se continuam valendo.
 
-- Versão do PostgreSQL no servidor da Prodest (local usa 18).
 - **Retenção dos logs da API na Prodest:** os logs guardam o IP de cada requisição (decisão do usuário em 2026-12-15: manter, para investigar abuso). Combinar com a Prodest que sejam guardados por pouco tempo.
 - **Endereço fora da rede ao registrar ou trocar a API (revisão LGPD da fase 3):** hoje o token/código vai para qualquer host que responda como a API do Hub. Quando soubermos o endereço da Prodest, avisar ("parece fora da rede do Procon-ES, continuar?") para hosts que não sejam IP privado, localhost ou o domínio interno; com HTTPS, exigir https fora de IP privado. Se houver suspeita de vazamento, revogar o tablet no painel.
 - **Nome na rede interna para a API:** pedir à Prodest um nome (DNS interno) em vez de IP; troca de IP fica transparente para os tablets e prepara o HTTPS.
@@ -145,3 +145,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Fase 4, etapa 5: estatísticas. `GET /admin/stats?from=&to=` (todos os perfis, só contagens), página Estatísticas com gráfico por dia. 3 testes novos na API                                                                                                                                                                                                                                   |
 | 2026-12-18 | Fase 4, etapa 6: páginas Tablets, Usuários e Auditoria no painel (só admin), textos da auditoria em `apps/admin/src/audit-text.ts` (3 testes). Sem mudança na API                                                                                                                                                                                                                             |
 | 2026-12-18 | Fase 4, etapa 7: revisão LGPD do painel. Metadados EXIF/XMP removidos das imagens na API (sem dependência nova, 4 testes), nome neutro do arquivo, `no-store` no painel, observador sem hora nem `hiddenBy` no ranking; ADR 0011 (retenção indeterminada). **Fase 4 concluída**                                                                                                               |
+| 2026-12-18 | Fase 5: `infra/producao` (Dockerfile da API com o painel, compose com Postgres 18 e migrations, `.env.example`, `backup.sh`, roteiro). `tsx` virou dependência de produção da API. Testado localmente: migrations, saúde, painel, `create-admin` e backup                                                                                                                                     |

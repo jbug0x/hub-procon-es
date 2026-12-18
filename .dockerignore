@@ -1,0 +1,24 @@
+# Contexto da imagem da API (infra/producao/Dockerfile). Só o necessário entra.
+**/node_modules
+**/dist
+**/.turbo
+**/*.tsbuildinfo
+.git
+.pnpm-store
+.claude
+docs
+
+# Segredos e dados locais nunca entram na imagem
+**/.env
+**/.env.*
+!**/.env.example
+**/*.keystore
+**/*.jks
+**/*.pem
+infra
+apps/api/data
+uploads
+
+# O app do tablet não entra: só o package.json, para o pnpm reconhecer o workspace
+apps/tablet/**
+!apps/tablet/package.json

@@ -1,0 +1,85 @@
+# Produção (servidor da Prodest). Roteiro em infra/producao/README.md.
+# Uso, nesta pasta: copie .env.example para .env, preencha e rode `docker compose up -d --build`.
+name: hub-procon-es
+
+x-logs: &logs
+  driver: json-file
+  options:
+    # Retenção dos logs ainda a combinar com a Prodest (PROGRESSO, "Pendências").
+    max-size: ${LOG_MAX_SIZE:-20m}
+    max-file: ${LOG_MAX_FILES:-10}
+
+x-api-env: &api-env
+  DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: UTC
+    # Sem "ports": o banco só é visto pela API, na rede interna do compose (regra de ouro 3).
+    volumes:
+      - pgdata:/var/lib/postgresql
+    # Ajuste para um servidor de 4 GB de RAM.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - max_connections=50
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+
+  # Aplica as migrations pendentes e sai. A API só sobe depois que ele termina bem.
+  migrate:
+    image: hub-procon-api:${HUB_VERSION:-latest}
+    build:
+      context: ../..
+      dockerfile: infra/producao/Dockerfile
+    command: ["node", "--import", "tsx", "src/db/migrate.ts"]
+    environment: *api-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+
+  api:
+    image: hub-procon-api:${HUB_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # "true" só quando o servidor tiver HTTPS; em HTTP puro ninguém conseguiria entrar.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      # Tablets e painel entram por aqui (rede interna do Procon).
+      - "${HTTP_PORT:-80}:3000"
+    volumes:
+      - assets:/data/assets
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+
+volumes:
+  # Os dois entram no backup (infra/producao/backup.sh).
+  pgdata:
+  assets:
