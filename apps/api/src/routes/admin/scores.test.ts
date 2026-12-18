@@ -58,6 +58,9 @@ describe("moderação do ranking (ADR 0010)", () => {
     const rows = await list(viewer.headers, game.id);
     expect(rows.map((r) => r.points)).toEqual([9, 5, 3]);
     expect(rows[0]?.deviceName).toMatch(/^Tablet /);
+    // Observador: o dia, sem a hora (10:0x UTC = 07:0x em Brasília, mesmo dia).
+    expect(rows[0]).toMatchObject({ playedOn: "2026-12-01", playedAt: null });
+    expect((await list(admin.headers, game.id))[0]?.playedAt).toMatch(/^2026-12-01T10:/);
     expect(
       (await req("GET", `/admin/games/${randomUUID()}/scores`, viewer.headers)).statusCode,
     ).toBe(404);
@@ -79,6 +82,9 @@ describe("moderação do ranking (ADR 0010)", () => {
     expect(adminScoreSchema.parse(hidden.json())).toMatchObject({ hiddenBy: editor.username });
     expect(await list(editor.headers, game.id)).toEqual([]);
     expect((await list(editor.headers, game.id, true)).map((r) => r.id)).toEqual([id]);
+    // Login de quem ocultou: o editor vê; o observador não.
+    expect((await list(editor.headers, game.id, true))[0]?.hiddenBy).toBe(editor.username);
+    expect((await list(viewer.headers, game.id, true))[0]).toMatchObject({ id, hiddenBy: null });
     // Some também do ranking "Geral" que os tablets consultam.
     expect((await req("POST", `/admin/scores/${id}/hide`, editor.headers)).statusCode).toBe(409);
 

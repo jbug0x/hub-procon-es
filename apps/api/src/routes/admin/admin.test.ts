@@ -12,6 +12,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { sha256 } from "../../auth/tokens";
+import { sha256Hex } from "../../services/assets";
 import { createTestApp } from "../../test/app";
 import { TEST_ASSETS_DIR } from "../../test/assets-dir";
 import { fakePng, loginAs, multipartFile, TEST_PASSWORD } from "../../test/fixtures";
@@ -196,7 +197,8 @@ describe("POST /admin/assets", () => {
     expect(first.statusCode).toBe(201);
     const asset = assetSchema.parse(first.json());
     expect(asset.mime).toBe("image/png");
-    expect(asset.filename).toBe("capa do quiz.png");
+    // O nome original não é guardado (podia ter nome de pessoa).
+    expect(asset.filename).toBe(`imagem-${asset.sha256.slice(0, 8)}.png`);
     expect(readFileSync(join(TEST_ASSETS_DIR, asset.sha256)).equals(png)).toBe(true);
 
     const again = await upload(headers, "outro-nome.png", png);
@@ -222,6 +224,27 @@ describe("POST /admin/assets", () => {
     expect(big.statusCode).toBe(413);
     expect(existsSync(join(TEST_ASSETS_DIR, sha256("não sou imagem")))).toBe(false);
   });
+
+  it("tira os metadados (EXIF com GPS) antes de guardar; PNG quebrado é recusado", async () => {
+    const { headers } = await loginAs(app, db, "editor");
+    const clean = fakePng();
+    const exif = Buffer.from("GPS -20.3155 -40.3128");
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(exif.length);
+    const withGps = Buffer.concat([
+      clean.subarray(0, 8 + 25), // assinatura + IHDR
+      Buffer.concat([len, Buffer.from("eXIf"), exif, Buffer.alloc(4)]),
+      clean.subarray(8 + 25),
+    ]);
+    const res = await upload(headers, "foto.png", withGps);
+    expect(res.statusCode).toBe(201);
+    const asset = assetSchema.parse(res.json());
+    expect(asset.sha256).toBe(sha256Hex(clean));
+    expect(readFileSync(join(TEST_ASSETS_DIR, asset.sha256)).equals(clean)).toBe(true);
+
+    const broken = Buffer.concat([clean.subarray(0, 8), Buffer.from("sem pedaços")]);
+    expect((await upload(headers, "quebrada.png", broken)).statusCode).toBe(415);
+  });
 });
 
 describe("imagem no painel", () => {
@@ -239,6 +262,13 @@ describe("imagem no painel", () => {
     const res = await req("GET", `/admin/assets/${sha256}`, viewer.headers);
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toBe("image/png");
+    expect(res.headers["cache-control"]).toBe("private, max-age=31536000, immutable");
+    // Dados do painel não ficam no cache do navegador.
+    const list = await req("GET", "/admin/games", viewer.headers);
+    expect(list.headers["cache-control"]).toBe("no-store");
+    expect((await req("GET", "/auth/me", viewer.headers)).headers["cache-control"]).toBe(
+      "no-store",
+    );
     expect((await req("GET", `/admin/assets/${sha256}`, {})).statusCode).toBe(401);
     expect((await req("GET", `/admin/assets/${"0".repeat(64)}`, viewer.headers)).statusCode).toBe(
       404,

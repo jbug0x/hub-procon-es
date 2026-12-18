@@ -7,7 +7,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 
 ## Em andamento
 
-**Fase 4 — Painel web. Etapas 1 (base), 2 (login), 3 (jogos e perguntas), 4 (moderação do ranking), 5 (estatísticas) e 6 (tablets, usuários e auditoria) feitas; próxima: etapa 7 (revisão LGPD e fechamento).** Plano em etapas: 1 base (`apps/admin` React + Vite, servido pela API em `/painel`), 2 login e menu por perfil, 3 jogos e editor de perguntas (`@hub/game-quiz/admin`), 4 moderação do ranking (ADR + sincronização), 5 estatísticas, 6 tablets/usuários/auditoria, 7 revisão LGPD e fechamento. Um commit por etapa.
+**Fase 4 — Painel web concluída em 2026-12-18.** Próxima: **Fase 5 — Implantação** no servidor da Prodest (depende das respostas da Prodest listadas em "Pendências").
 
 ## Próximos passos
 
@@ -56,7 +56,7 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 - [x] Revisão LGPD da fase 3: nada bloqueante; aplicada a recomendação de conferir `GET /health` sem token antes de mandar o token ao endereço novo
   - **Regra da revisão da fase 2, resolvida com o usuário em 2026-12-16:** o evento `finished` é gravado no fim da partida, antes do apelido; sem apelido (saiu ou 2 min sem toque) a partida conta nas estatísticas mas não entra no ranking. Cada toque no teclado reinicia os 2 minutos.
 
-### Fase 4 — Painel web
+### Fase 4 — Painel web ✅ (concluída em 2026-12-18)
 
 - **Decisões do usuário (2026-12-17):**
   - Moderação chega ao ranking "Este tablet": a sincronização manda ao tablet os IDs das pontuações dele que foram ocultadas (precisa de ADR, etapa 4).
@@ -69,17 +69,14 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 - [x] Etapa 4: página Ranking (por jogo, abas "No ranking" e "Ocultadas", com o tablet que gravou), ocultar com confirmação e reexibir (admin e editor); a sincronização avisa o tablet dono e a pontuação sai do ranking "Este tablet" (ADR 0010)
 - [x] Etapa 5: página Estatísticas (todos os perfis): período de 7/30/90 dias ou datas livres (até 366), totais (iniciadas, terminadas, abandonadas, apelidos salvos), gráfico de partidas por dia com tabela, por jogo (média e recorde sem as ocultadas) e por tablet (com a última sincronização). Dias no fuso de Brasília
 - [x] Etapa 6 (só admin): Tablets (gerar código de registro mostrado uma vez, renomear, desativar com confirmação, reativar, aviso de 7+ dias sem sincronizar), Usuários (criar com perfil explicado, trocar perfil, nova senha, desativar/reativar; o próprio usuário não se altera) e Auditoria (quem, o quê e quando em português, campos alterados antes → depois, paginação). Usa as rotas da fase 1, sem mudança na API
-- [ ] Jogos: criar, editar conteúdo, mudar estado
-- [ ] Moderação do ranking
-- [ ] Estatísticas de uso
-- [ ] Tablets e usuários
-- [ ] Auditoria
+- [x] Etapa 7: revisão LGPD da fase 4 (revisor-lgpd), nada bloqueante. Corrigido: a API tira os metadados EXIF/XMP das imagens (podiam ter GPS) e não guarda o nome original do arquivo; `Cache-Control: no-store` no painel; observador vê só o dia das partidas e não vê quem ocultou. Decidido com o usuário: retenção por tempo indeterminado (ADR 0011)
 
 ### Fase 5 — Implantação
 
 - [ ] Deploy no servidor da Prodest (docker-compose)
 - [ ] Backup do Postgres combinado com a Prodest
 - [ ] Assinatura do APK e procedimento de instalação nos tablets
+- [ ] Checklist de implantação: `COOKIE_SECURE=true` quando houver HTTPS; rodar `create-admin`/`reset-password` só no terminal, nunca com a saída indo para um log guardado (mostram a senha provisória)
 
 ## Futuro (fora do escopo atual)
 
@@ -107,7 +104,6 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 - Arquivo oficial da logo do Procon-ES (SVG ou PNG em alta) e da fonte Open Sans, para empacotar no app.
 - Existe manual de marca do Procon-ES com códigos de cor oficiais? Se sim, recalcular a paleta.
 - Layout próprio de cada jogo: combinar um a um (o hub já tem identidade definida, ADR 0007).
-- **Fase 4 (painel):** avisar nos campos "nome do tablet" e no envio de imagem para não usar nome de pessoa (achado da revisão LGPD).
 - A ADR 0004 diz que o ID do tablet é gerado pelo app; na implementação ele é gerado pelo servidor no registro (continua um UUID aleatório, sem impacto na LGPD). Registrar numa ADR nova quando houver outra decisão sobre tablets.
 
 ## Histórico
@@ -148,3 +144,4 @@ Memória compartilhada entre máquinas e sessões. **Atualize ao final de cada s
 | 2026-12-17 | Fase 4, etapa 4: moderação do ranking (ADR 0010). API: `scores.moderation_version`, rotas `/admin/games/:id/scores` e `/admin/scores/:id/hide                                                                                                                                                                                                                                                 | unhide`, `moderation`em`/sync/content`só com as pontuações do tablet. Tablet:`hidden_at` local, ranking e posição sem as ocultadas. Página Ranking no painel. Revisada pelo revisor-sync (migração do tablet zera a versão do conteúdo). 4 testes novos na API, 4 no tablet |
 | 2026-12-17 | Fase 4, etapa 5: estatísticas. `GET /admin/stats?from=&to=` (todos os perfis, só contagens), página Estatísticas com gráfico por dia. 3 testes novos na API                                                                                                                                                                                                                                   |
 | 2026-12-18 | Fase 4, etapa 6: páginas Tablets, Usuários e Auditoria no painel (só admin), textos da auditoria em `apps/admin/src/audit-text.ts` (3 testes). Sem mudança na API                                                                                                                                                                                                                             |
+| 2026-12-18 | Fase 4, etapa 7: revisão LGPD do painel. Metadados EXIF/XMP removidos das imagens na API (sem dependência nova, 4 testes), nome neutro do arquivo, `no-store` no painel, observador sem hora nem `hiddenBy` no ranking; ADR 0011 (retenção indeterminada). **Fase 4 concluída**                                                                                                               |

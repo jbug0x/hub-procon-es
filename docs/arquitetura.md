@@ -216,7 +216,7 @@ O editor publica direto, sem aprovação. Permissões são checadas **na API**; 
 | `GET/POST /admin/users`, `PATCH /admin/users/:id`                                                                                              | admin         |
 | `GET /admin/devices`, `POST /admin/devices/registration-codes`, `PATCH /admin/devices/:id`                                                     | admin         |
 | `GET /admin/audit`                                                                                                                             | admin         |
-| `POST /admin/assets` (PNG, JPEG ou WebP até 5 MB, formato conferido pelo conteúdo)                                                             | admin, editor |
+| `POST /admin/assets` (PNG, JPEG ou WebP até 5 MB, formato conferido pelo conteúdo; metadados EXIF/XMP removidos, nome original não guardado)   | admin, editor |
 | `GET /admin/assets/:sha256` (imagem para o painel)                                                                                             | todos         |
 | `GET /admin/game-types`, `GET /admin/games` (`?archived=true` para os arquivados), `GET /admin/games/:id`                                      | todos         |
 | `POST /admin/games` (nasce oculto)                                                                                                             | admin         |
@@ -226,6 +226,8 @@ O editor publica direto, sem aprovação. Permissões são checadas **na API**; 
 | `GET /admin/games/:id/scores` (`?hidden=true` para as ocultadas)                                                                               | todos         |
 | `POST /admin/scores/:id/hide`, `POST /admin/scores/:id/unhide` (ADR 0010)                                                                      | admin, editor |
 | `GET /admin/stats?from=&to=` (datas locais, até 366 dias; padrão: últimos 30)                                                                  | todos         |
+
+Respostas de `/admin/*` e `/auth/*` vão com `Cache-Control: no-store` (as imagens mantêm o cache próprio). No ranking do painel, o observador recebe só o dia da partida, sem a hora nem quem ocultou (ADR 0011).
 
 As estatísticas são só contagens: partidas iniciadas, terminadas e abandonadas (iniciada sem `finished`), por jogo, por tablet e por dia (fuso `America/Sao_Paulo`), e pontuações salvas, média e recorde visível por jogo.
 

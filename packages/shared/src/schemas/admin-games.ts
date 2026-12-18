@@ -83,11 +83,17 @@ export const adminScoreSchema = z.object({
   id: idSchema,
   nickname: z.string(),
   points: z.int(),
-  playedAt: dateTimeSchema,
+  /** Dia da partida (fuso de Brasília). */
+  playedOn: z.iso.date(),
+  /**
+   * Data e hora exatas: só para admin e editor (moderação). Para o observador vem nulo:
+   * tablet + hora exata poderiam ser cruzados com o atendimento (revisão LGPD da fase 4).
+   */
+  playedAt: dateTimeSchema.nullable(),
   /** Nome do tablet que gravou (nome do aparelho no painel, não de pessoa). */
   deviceName: z.string(),
   hiddenAt: dateTimeSchema.nullable(),
-  /** Usuário do painel que ocultou. */
+  /** Usuário do painel que ocultou (nulo para o observador). */
   hiddenBy: z.string().nullable(),
 });
 export type AdminScore = z.infer<typeof adminScoreSchema>;

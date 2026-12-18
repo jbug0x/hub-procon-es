@@ -9,6 +9,8 @@ import { useApi } from "../useApi";
 const gamesSchema = z.array(adminGameSchema);
 const scoresSchema = z.array(adminScoreSchema);
 
+/** "2026-12-17" → "17/12/2026" (o observador recebe só o dia). */
+const shortDay = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
 const dateTime = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
@@ -160,7 +162,7 @@ function ScoresTable({
                     <strong className="nickname">{s.nickname}</strong>
                   </td>
                   <td className="num">{s.points}</td>
-                  <td>{dateTime(s.playedAt)}</td>
+                  <td>{s.playedAt ? dateTime(s.playedAt) : shortDay(s.playedOn)}</td>
                   <td>{s.deviceName}</td>
                   {hidden && (
                     <td className="small">

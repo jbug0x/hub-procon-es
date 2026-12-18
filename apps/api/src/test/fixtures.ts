@@ -98,9 +98,17 @@ export function multipartFile(
 }
 
 /** PNG mínimo (só a assinatura importa para a detecção de formato). */
+/** PNG mínimo com a estrutura certa (IHDR, IDAT com a semente, IEND), sem metadados. */
 export function fakePng(seed = randomUUID()) {
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    return Buffer.concat([len, Buffer.from(type, "latin1"), data, Buffer.alloc(4)]);
+  };
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    Buffer.from(seed),
+    chunk("IHDR", Buffer.alloc(13)),
+    chunk("IDAT", Buffer.from(seed)),
+    chunk("IEND", Buffer.alloc(0)),
   ]);
 }

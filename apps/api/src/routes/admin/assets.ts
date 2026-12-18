@@ -11,7 +11,8 @@ import { assets } from "../../db/schema";
 import { HttpError } from "../../errors";
 import { ANY_ROLE, currentUser, requireUser } from "../../plugins/user-auth";
 import { withAudit } from "../../services/audit";
-import { cleanFilename, detectImageMime, sha256Hex, storeAssetFile } from "../../services/assets";
+import { detectImageMime, neutralFilename, sha256Hex, storeAssetFile } from "../../services/assets";
+import { stripImageMetadata } from "../../services/image-metadata";
 
 function toAsset(row: typeof assets.$inferSelect): Asset {
   return {
@@ -42,15 +43,23 @@ export function adminAssetRoutes(assetsDir: string): FastifyPluginAsyncZod {
           throw new HttpError(400, "dados_invalidos", "Envie a imagem como multipart/form-data.");
         const file = await request.file({ limits: { fileSize: ASSET_MAX_BYTES, files: 1 } });
         if (!file) throw new HttpError(400, "dados_invalidos", "Nenhum arquivo enviado.");
-        const bytes = await file.toBuffer().catch((err: unknown) => {
+        const raw = await file.toBuffer().catch((err: unknown) => {
           if (err instanceof app.multipartErrors.RequestFileTooLargeError) {
             throw new HttpError(413, "imagem_grande_demais", "A imagem passa de 5 MB.");
           }
           throw err;
         });
-        if (bytes.length === 0) throw new HttpError(400, "dados_invalidos", "Arquivo vazio.");
-        const mime = detectImageMime(bytes);
+        if (raw.length === 0) throw new HttpError(400, "dados_invalidos", "Arquivo vazio.");
+        const mime = detectImageMime(raw);
         if (!mime) throw new HttpError(415, "formato_nao_aceito", "Use PNG, JPEG ou WebP.");
+        // Sem EXIF/XMP: foto de celular traz GPS e dados do aparelho (revisão LGPD da fase 4).
+        const bytes = stripImageMetadata(raw, mime);
+        if (!bytes)
+          throw new HttpError(
+            415,
+            "imagem_danificada",
+            "Não foi possível ler a imagem. Salve de novo e envie.",
+          );
 
         const sha256 = sha256Hex(bytes);
         const [existing] = await app.db.select().from(assets).where(eq(assets.sha256, sha256));
@@ -62,7 +71,7 @@ export function adminAssetRoutes(assetsDir: string): FastifyPluginAsyncZod {
             .insert(assets)
             .values({
               sha256,
-              filename: cleanFilename(file.filename),
+              filename: neutralFilename(sha256, mime),
               mime,
               size: bytes.length,
               createdBy: me.id,

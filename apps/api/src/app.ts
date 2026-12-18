@@ -89,6 +89,17 @@ export function buildApp({ config, db, logStream }: AppDeps) {
       .send({ error: "nao_encontrado", message: "Rota não encontrada." } satisfies ApiError),
   );
 
+  // Respostas do painel e da sessão (usuários, auditoria, ranking…) não ficam no cache do
+  // navegador de um computador compartilhado. Quem já define cache (imagens) mantém o seu.
+  app.addHook("onSend", async (request, reply) => {
+    const path = request.url.split("?")[0] ?? "";
+    if (
+      (path.startsWith("/admin/") || path.startsWith("/auth/")) &&
+      !reply.hasHeader("cache-control")
+    )
+      reply.header("cache-control", "no-store");
+  });
+
   app.register(rateLimit, rateLimitOptions);
   app.register(cookie);
   app.register(multipart);

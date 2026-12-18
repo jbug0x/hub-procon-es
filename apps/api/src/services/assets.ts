@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 
 import type { ASSET_MIME_TYPES } from "@hub/shared";
 
@@ -29,13 +29,18 @@ export function detectImageMime(bytes: Buffer): AssetMime | null {
   return null;
 }
 
-/** Nome original só para exibição: sem pastas, sem caracteres de controle, até 120 caracteres. */
-export function cleanFilename(name: string): string {
-  const clean = basename(name.replaceAll("\\", "/"))
-    .replace(/[\p{Cc}\p{Cf}]/gu, "")
-    .trim()
-    .slice(0, 120);
-  return clean || "imagem";
+const EXTENSIONS: Record<AssetMime, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
+/**
+ * Nome guardado da imagem. O nome original do arquivo não é guardado: algo como
+ * "foto_maria.jpg" seria dado pessoal (revisão LGPD da fase 4).
+ */
+export function neutralFilename(sha256: string, mime: AssetMime): string {
+  return `imagem-${sha256.slice(0, 8)}.${EXTENSIONS[mime]}`;
 }
 
 export function sha256Hex(bytes: Buffer): string {

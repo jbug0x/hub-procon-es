@@ -8,6 +8,7 @@ import type { Transaction } from "../../db/content-version";
 import { devices, games, scores, users } from "../../db/schema";
 import { HttpError } from "../../errors";
 import { ANY_ROLE, currentUser, requireUser } from "../../plugins/user-auth";
+import { localDate } from "../../services/stats";
 import { withAuditedContent } from "../../services/audit";
 
 async function loadScores(
@@ -38,6 +39,7 @@ async function loadScores(
     .limit(limit);
   return rows.map((r) => ({
     ...r,
+    playedOn: localDate(r.playedAt),
     playedAt: r.playedAt.toISOString(),
     hiddenAt: r.hiddenAt?.toISOString() ?? null,
     hiddenBy: r.hiddenBy ?? null,
@@ -67,12 +69,18 @@ export const adminScoreRoutes: FastifyPluginAsyncZod = async (app) => {
       const [game] = await app.db.select({ id: games.id }).from(games).where(eq(games.id, id));
       if (!game) throw new HttpError(404, "jogo_nao_encontrado", "Jogo não encontrado.");
       const hidden = request.query.hidden === "true";
-      return loadScores(
+      const rows = await loadScores(
         app.db,
         and(eq(scores.gameId, id), hidden ? isNotNull(scores.hiddenAt) : isNull(scores.hiddenAt)),
         hidden ? "hidden" : "ranking",
         request.query.limit,
       );
+      // Observador vê o dia, sem a hora, e não vê quem ocultou (revisão LGPD da fase 4):
+      // tablet + hora exata poderiam ser cruzados com o atendimento, e o login do servidor
+      // é coisa da moderação (a auditoria completa é só do admin).
+      if (currentUser(request).role === "viewer")
+        return rows.map((r) => ({ ...r, playedAt: null, hiddenBy: null }));
+      return rows;
     },
   );
 
