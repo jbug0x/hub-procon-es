@@ -1,6 +1,7 @@
 /**
  * Armazenamento seguro (expo-secure-store, cifrado pelo Android Keystore).
- * Só o que é segredo vai aqui: o token do tablet e o hash do PIN. Nunca no SQLite nem em log.
+ * Só o que é segredo vai aqui: o token do tablet, o hash do PIN e os registros guardados de
+ * outros servidores (com os tokens deles). Nunca no SQLite nem em log.
  */
 export interface SecretStore {
   get(key: SecretKey): Promise<string | null>;
@@ -8,4 +9,4 @@ export interface SecretStore {
   delete(key: SecretKey): Promise<void>;
 }
 
-export type SecretKey = "hub.deviceToken" | "hub.pinHash";
+export type SecretKey = "hub.deviceToken" | "hub.pinHash" | "hub.savedServers";

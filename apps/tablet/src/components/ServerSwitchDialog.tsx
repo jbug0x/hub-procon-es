@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type {
   RegistrationField,
   RegistrationResult,
+  ReturnResult,
   SwitchServerInput,
 } from "../device/registration";
 
@@ -13,21 +14,34 @@ interface Props {
   /** O que ainda não subiu para o servidor atual (será descartado). */
   loadPending: () => Promise<{ scores: number; events: number }>;
   onSubmit: (input: SwitchServerInput) => Promise<RegistrationResult>;
+  /** Servidores por onde o tablet já passou (volta sem código). */
+  loadSaved: () => Promise<{ apiUrl: string; deviceName: string }[]>;
+  onReturn: (apiUrl: string) => Promise<ReturnResult>;
   onClose: () => void;
 }
 
 /**
  * Modo manutenção: registra o tablet em outro servidor (outro banco) sem limpar os dados
  * do app no Android. Pede o endereço e um código gerado no painel do servidor novo; o PIN
- * continua o mesmo. Avisa antes quantas pontuações ainda não enviadas serão descartadas.
+ * continua o mesmo. Servidores por onde o tablet já passou aparecem em lista e voltam sem
+ * código. Avisa antes quantas pontuações ainda não enviadas serão descartadas.
  */
-export function ServerSwitchDialog({ current, loadPending, onSubmit, onClose }: Props) {
+export function ServerSwitchDialog({
+  current,
+  loadPending,
+  onSubmit,
+  loadSaved,
+  onReturn,
+  onClose,
+}: Props) {
   const [apiUrl, setApiUrl] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: RegistrationField; message: string } | null>(null);
   /** null = contando; -1 = não deu para contar. */
   const [pending, setPending] = useState<number | null>(null);
+  const [saved, setSaved] = useState<{ apiUrl: string; deviceName: string }[]>([]);
+  const [returning, setReturning] = useState<string | null>(null);
 
   useEffect(() => {
     loadPending()
@@ -35,6 +49,29 @@ export function ServerSwitchDialog({ current, loadPending, onSubmit, onClose }: 
       // Não deu para contar: avisa do descarte mesmo assim (do lado seguro).
       .catch(() => setPending(-1));
   }, [loadPending]);
+
+  useEffect(() => {
+    loadSaved()
+      .then(setSaved)
+      .catch(() => setSaved([]));
+  }, [loadSaved]);
+
+  const goBack = async (url: string) => {
+    if (busy || pending === null) return;
+    setBusy(true);
+    setReturning(url);
+    setError(null);
+    const result = await onReturn(url).catch(() => null);
+    setBusy(false);
+    setReturning(null);
+    if (result?.ok) return onClose();
+    if (result && !result.ok && result.forgotten)
+      setSaved((s) => s.filter((x) => x.apiUrl !== url));
+    setError({
+      field: "form",
+      message: result && !result.ok ? result.message : "Não foi possível voltar. Tente de novo.",
+    });
+  };
 
   const submit = async () => {
     if (busy) return;
@@ -58,6 +95,36 @@ export function ServerSwitchDialog({ current, loadPending, onSubmit, onClose }: 
       <View style={styles.card}>
         <Text style={[textStyles.screenTitle, styles.title]}>Registrar em outro servidor</Text>
         <Text style={[textStyles.body, styles.muted]}>Atual: {current}</Text>
+        <Text style={[textStyles.bodyStrong, discard ? styles.error : styles.muted]}>
+          {pending === null
+            ? " "
+            : pending === -1
+              ? "Pontuações ainda não enviadas ao servidor atual, se houver, serão descartadas. Os jogos e o ranking deste tablet serão trocados pelos do servidor novo."
+              : discard
+                ? `${pending} ${pending === 1 ? "pontuação ainda não foi enviada" : "pontuações ainda não foram enviadas"} ao servidor atual e ${pending === 1 ? "será descartada" : "serão descartadas"}. Os jogos e o ranking deste tablet serão trocados pelos do servidor novo.`
+                : "Os jogos e o ranking deste tablet serão trocados pelos do servidor novo."}
+        </Text>
+
+        {saved.length > 0 && (
+          <>
+            <Text style={[textStyles.label, styles.label]}>Voltar para um servidor já usado</Text>
+            {saved.map((s) => (
+              <Pressable
+                key={s.apiUrl}
+                accessibilityRole="button"
+                disabled={pending === null}
+                onPress={() => void goBack(s.apiUrl)}
+                style={({ pressed }) => [styles.savedButton, pressed && styles.pressed]}
+              >
+                <Text style={[textStyles.bodyStrong, styles.savedUrl]}>
+                  {returning === s.apiUrl ? "Conferindo…" : s.apiUrl}
+                </Text>
+                <Text style={[textStyles.body, styles.muted]}>{s.deviceName}</Text>
+              </Pressable>
+            ))}
+            <Text style={[textStyles.label, styles.label]}>Ou registrar num servidor novo</Text>
+          </>
+        )}
         <Text style={[textStyles.body, styles.muted]}>
           Gere um código em Tablets, no painel do servidor novo. O PIN do quiosque continua o mesmo.
         </Text>
@@ -99,15 +166,6 @@ export function ServerSwitchDialog({ current, loadPending, onSubmit, onClose }: 
           <Text style={[textStyles.body, styles.error]}>{fieldError("code")}</Text>
         )}
 
-        <Text style={[textStyles.bodyStrong, discard ? styles.error : styles.muted]}>
-          {pending === null
-            ? " "
-            : pending === -1
-              ? "Pontuações ainda não enviadas ao servidor atual, se houver, serão descartadas. Os jogos e o ranking deste tablet serão trocados pelos do servidor novo."
-              : discard
-                ? `${pending} ${pending === 1 ? "pontuação ainda não foi enviada" : "pontuações ainda não foram enviadas"} ao servidor atual e ${pending === 1 ? "será descartada" : "serão descartadas"}. Os jogos e o ranking deste tablet serão trocados pelos do servidor novo.`
-                : "Os jogos e o ranking deste tablet serão trocados pelos do servidor novo."}
-        </Text>
         {fieldError("form") && (
           <Text style={[textStyles.body, styles.error]}>{fieldError("form")}</Text>
         )}
@@ -167,6 +225,17 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   inputError: { borderColor: colors.error },
+  savedButton: {
+    minHeight: touch.minTarget + 8,
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.button,
+    backgroundColor: colors.background,
+  },
+  savedUrl: { color: colors.primary },
   error: { color: colors.error },
   actions: {
     flexDirection: "row",

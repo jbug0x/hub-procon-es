@@ -15,7 +15,9 @@ import {
   changeApiUrl,
   currentRegistration,
   type RegistrationInput,
+  otherSavedServers,
   registerTablet,
+  returnToServer,
   switchServer,
 } from "./device/registration";
 import { ApiUrlDialog } from "./components/ApiUrlDialog";
@@ -134,6 +136,13 @@ export function App() {
     () => (homeStore ? pendingCounts(homeStore.db) : Promise.resolve({ scores: 0, events: 0 })),
     [homeStore],
   );
+  const loadSaved = useCallback(
+    () =>
+      homeStore
+        ? otherSavedServers({ store: homeStore, secrets: secureStore })
+        : Promise.resolve([]),
+    [homeStore],
+  );
 
   // Sem toque por IDLE_MS: volta ao hub, fecha o PIN e, se em manutenção, volta a fixar.
   useEffect(() => {
@@ -192,6 +201,21 @@ export function App() {
     },
     [state],
   );
+
+  // Trocou de servidor: volta ao hub (vazio até a sincronização baixar o conteúdo novo).
+  const afterSwitch = (result: { apiUrl: string; deviceName: string }) =>
+    setState((s) =>
+      s.screen === "home"
+        ? {
+            ...s,
+            apiUrl: result.apiUrl,
+            deviceName: result.deviceName,
+            generation: (s.generation ?? 0) + 1,
+            play: undefined,
+            ranking: undefined,
+          }
+        : s,
+    );
 
   type Home = Extract<State, { screen: "home" }>;
   type Play = NonNullable<Home["play"]>;
@@ -359,23 +383,18 @@ export function App() {
           current={state.apiUrl}
           loadPending={loadPending}
           onClose={() => setServerDialog(false)}
+          loadSaved={loadSaved}
           onSubmit={async (input) => {
             const result = await switchServer(input, { store: state.store, secrets: secureStore });
-            if (result.ok) {
-              // Volta ao hub (vazio até a sincronização baixar o conteúdo do servidor novo).
-              setState((s) =>
-                s.screen === "home"
-                  ? {
-                      ...s,
-                      apiUrl: result.apiUrl,
-                      deviceName: result.deviceName,
-                      generation: (s.generation ?? 0) + 1,
-                      play: undefined,
-                      ranking: undefined,
-                    }
-                  : s,
-              );
-            }
+            if (result.ok) afterSwitch(result);
+            return result;
+          }}
+          onReturn={async (apiUrl) => {
+            const result = await returnToServer(apiUrl, {
+              store: state.store,
+              secrets: secureStore,
+            });
+            if (result.ok) afterSwitch(result);
             return result;
           }}
         />
